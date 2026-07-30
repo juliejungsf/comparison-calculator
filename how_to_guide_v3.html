@@ -119,6 +119,7 @@
       <li><a href="#s1">Overview — what this calculator does</a></li>
       <li><a href="#s2">Step 1 — Import actuals from Digital Wallet</a></li>
       <li><a href="#s3">Step 2 — Set Profile Unification scenarios</a></li>
+      <li><a href="#s3b">Data Pipeline — Batch vs. Streaming (free on Flex)</a></li>
       <li><a href="#s4">Step 3 — Configure Zero-Copy / Federation</a></li>
       <li><a href="#s5">Step 4 — Add Flex-only services</a></li>
       <li><a href="#s6">Step 5 — Add incremental use cases</a></li>
@@ -147,7 +148,7 @@
         </div>
         <div class="mini-card">
           <strong>Flex Credits (Fungible)</strong>
-          Tiered rates per usage type — effective rate drops at 300K, 1.5M, and 12.5M credits/month per service. Credits are fungible across all Flex services including Agentforce, LLM Prompts, and Speech.
+          Tiered rates per usage type — effective rate drops at 300K, 1.5M, and 125M credits/month per service. Credits are fungible across all Flex services including Agentforce, LLM Prompts, and Speech.
         </div>
       </div>
       <div class="callout callout-amber" style="margin-top:12px;">
@@ -207,6 +208,38 @@
 
       <div class="callout callout-green">
         <strong>Example:</strong> A customer's Digital Wallet shows 18.55M total rows over 18 days with 2 weekly runs → 9.275M rows/run. Scenario A = daily (to model "what if we ran daily"), Scenario B = weekly (current state). This produces materially different depletion dates, illustrating the business impact of run frequency.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3B — DATA PIPELINE BATCH vs STREAMING -->
+  <div class="guide-card h-blue" id="s3b">
+    <div class="guide-card-header">
+      <div class="step-num">→</div>
+      <h2>Data Pipeline — Batch vs. Streaming toggle</h2>
+      <span class="badge">Data Pipeline row · Flex</span>
+    </div>
+    <div class="guide-card-body">
+      <p>The Data Pipeline row has a <strong>Batch / Streaming dropdown</strong> that controls the Flex rate. Legacy is always metered at 2,000/1M rows regardless of ingestion type.</p>
+
+      <table class="guide-table">
+        <thead><tr><th>Mode</th><th>Flex rate</th><th>When to use</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Batch ingestion from external source <em>(default)</em></td>
+            <td class="green">Free ✅</td>
+            <td>Scheduled/bulk loads from S3, BigQuery, SFTP, external databases — most common ingestion pattern</td>
+          </tr>
+          <tr>
+            <td>Streaming pipeline</td>
+            <td>3,500/1M rows (tiered)</td>
+            <td>Real-time row-by-row streaming ingestion via Data Pipeline API</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-green">
+        <strong>Key point:</strong> Batch ingestion from external sources is <strong>unmetered on Flex</strong>. If a customer's Digital Wallet shows significant Data Pipeline credits on Legacy, switching to Flex immediately eliminates that cost entirely (assuming batch mode). This is often one of the biggest drivers of Legacy-to-Flex savings.
       </div>
     </div>
   </div>
@@ -293,7 +326,22 @@
         <div class="step"><div class="step-dot">6</div><div class="step-text">Click <strong>"Apply Actuals + Use Cases →"</strong>. Actuals load first; then each use case's volumes are added on top.</div></div>
       </div>
 
+      <h3 style="margin-top:16px;">Attaching reference files to a use case</h3>
+      <p>Each use case row has an <strong>"📎 Attach files"</strong> button. You can attach PDFs, presentations, spreadsheets, architecture diagrams, or any supporting document that describes the use case.</p>
+
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-text">Click <strong>"📎 Attach files"</strong> and select one or more files (PDF, PPTX, XLSX, PNG, etc.). Each file appears as a clickable chip — click any chip to open the file in a new browser tab.</div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-text">Once files are attached, a <strong>"🤖 Generate AI Prompt"</strong> button appears. Click it to copy a detailed prompt to your clipboard.</div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-text">Go to <a href="https://claude.ai" target="_blank">claude.ai</a> (or any AI assistant). Paste the copied prompt. If your files are PDFs or images, <strong>also attach those files directly</strong> in the chat window — the prompt will tell you which files to attach manually.</div></div>
+        <div class="step"><div class="step-dot">4</div><div class="step-text">The AI will return a <strong>JSON block</strong> with estimated volumes for each service. Copy that JSON.</div></div>
+        <div class="step"><div class="step-dot">5</div><div class="step-text">Back in the calculator, paste the JSON into the <strong>"Paste Claude's JSON response here"</strong> textarea that appears below the file chips. The fields will auto-fill and flash green to confirm.</div></div>
+      </div>
+
       <div class="callout callout-blue" style="margin-top:12px;">
+        <strong>No API key required:</strong> The file analysis uses a prompt-copy / paste-back flow — no credentials or backend needed. Text and CSV files are embedded directly in the prompt. PDFs and images must be attached manually in claude.ai (they're listed in the prompt so you know which ones). The JSON response format is documented in the prompt so the AI knows exactly what to return.
+      </div>
+
+      <div class="callout callout-blue" style="margin-top:8px;">
         <strong>Why this matters for AELA:</strong> Adding new use cases increases the projected monthly burn. At higher volumes, Flex tier discounts deepen and the AELA fixed cost becomes an even better deal — the Break-Even chart in the Contract Pricing panel will show this visually.
       </div>
     </div>
@@ -325,8 +373,8 @@
       <div class="two-col">
         <div class="mini-card"><strong><span style="color:#166534;">■ Base</span> — up to 300K credits</strong>Full base rate applies. Most customers start here.</div>
         <div class="mini-card"><strong><span style="color:#854D0E;">■ T2</span> — 300K to 1.5M credits</strong>~80% of base rate. Significant volume, some benefit.</div>
-        <div class="mini-card"><strong><span style="color:#991B1B;">■ T3</span> — 1.5M to 12.5M credits</strong>~50% of base rate. Meaningful discount begins here.</div>
-        <div class="mini-card"><strong><span style="color:#6B21A8;">■ T4</span> — over 12.5M credits</strong>~20% of base rate. Maximum tier benefit.</div>
+        <div class="mini-card"><strong><span style="color:#991B1B;">■ T3</span> — 1.5M to 125M credits</strong>~50% of base rate. Meaningful discount begins here.</div>
+        <div class="mini-card"><strong><span style="color:#6B21A8;">■ T4</span> — over 125M credits</strong>~20% of base rate. Maximum tier benefit.</div>
       </div>
       <p style="margin-top:10px;font-size:.78rem;color:#6B7280;">Tiers reset on the 1st of each calendar month, per usage type. Sandbox uses flat rates with no tiers.</p>
     </div>
@@ -455,7 +503,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>Data Pipeline (External)</td><td>1M rows/mo</td><td>2,000</td><td>3,500 (tiered)</td><td>Batch Data Pipeline / External Data Pipeline</td></tr>
+          <tr><td>Data Pipeline (External)</td><td>1M rows/mo</td><td>2,000</td><td><span class="green">0 — Batch FREE ✅</span><br>3,500 (streaming, tiered)</td><td>Batch Data Pipeline / External Data Pipeline — use the Batch/Streaming toggle to select</td></tr>
           <tr><td>Data Prep / Transforms</td><td>1M rows/mo</td><td>400</td><td>40 (tiered)</td><td>Batch Data Transform</td></tr>
           <tr><td>Unstructured Processing</td><td>MB/mo</td><td>60</td><td>150 (tiered)</td><td>Unstructured Data Processed</td></tr>
           <tr><td>Intelligent Processing</td><td>MB/mo</td><td>750</td><td>600 (tiered)</td><td>Intelligent Processing</td></tr>
@@ -475,7 +523,7 @@
       </table>
 
       <div class="callout callout-amber" style="margin-top:12px;">
-        <strong>Flex Tier thresholds</strong> (per usage type, per calendar month, production only): Base ≤300K · T2 300K–1.5M · T3 1.5M–12.5M · T4 &gt;12.5M credits. Activation (Streaming) is flat rate — no tiers. Internal Data Pipeline is free (0 credits) in both models.
+        <strong>Flex Tier thresholds</strong> (per usage type, per calendar month, production only): Base ≤300K · T2 300K–1.5M · T3 1.5M–125M · T4 &gt;125M credits. Activation (Streaming) is flat rate — no tiers. Internal Data Pipeline is free (0 credits) in both models. <strong>Batch Data Pipeline (external source) is also free on Flex ✅</strong> — only streaming pipelines are tiered at 3,500/1M rows.
       </div>
     </div>
   </div>
@@ -489,7 +537,7 @@
     </div>
     <div class="guide-card-body">
       <p>Tier badges appear next to the Flex credit value for each service row. They show which pricing tier the current monthly volume falls into. <strong>Hover any badge</strong> in the calculator to see the full tier explanation tooltip.</p>
-      <p>A service in <strong>T3 or T4</strong> is getting a substantial discount vs. Legacy flat rates — this is typically where Flex wins most decisively. For example, Segmentation at T3 (1.5M–12.5M credits) costs ~20/1M vs. the Legacy flat rate of 20/1M — identical — but at T4 it drops to 10/1M, half the Legacy rate.</p>
+      <p>A service in <strong>T3 or T4</strong> is getting a substantial discount vs. Legacy flat rates — this is typically where Flex wins most decisively. For example, Segmentation at T3 (1.5M–125M credits) costs ~20/1M vs. the Legacy flat rate of 20/1M — identical — but at T4 (over 125M) it drops to 10/1M, half the Legacy rate.</p>
       <div class="callout callout-purple">
         <strong>Key insight:</strong> Tier badges in the main calculator show where the customer sits <em>today</em>. Adding incremental use cases may push services into higher tiers, further improving the Flex economics. The break-even chart in the Contract Pricing panel visualises this effect.
       </div>
@@ -503,6 +551,12 @@
       <h2>Common questions &amp; gotchas</h2>
     </div>
     <div class="guide-card-body">
+
+      <h3>Why is Data Pipeline free on Flex for some customers?</h3>
+      <p>The <strong>Batch ingestion from external source</strong> mode is unmetered on Flex — 0 credits. This covers scheduled/bulk loads from BigQuery, S3, SFTP, external databases, and similar sources. The Data Pipeline row in the calculator defaults to Batch (free). Switch the dropdown to <strong>Streaming pipeline</strong> if the customer is using real-time row-level ingestion, which is tiered at 3,500/1M rows on Flex. Legacy always charges 2,000/1M regardless of ingestion mode — there is no free batch tier on Legacy.</p>
+
+      <h3>Why is Zero-Copy / Federation free in some scenarios on Flex?</h3>
+      <p>Two Zero-Copy scenarios are unmetered on Flex: <strong>IN from same cloud &amp; region</strong> (e.g. BigQuery on AWS us-east-1 → Data Cloud on AWS us-east-1) and <strong>OUT to Snowflake, same cloud &amp; region</strong>. All other federation scenarios (cross-cloud, cross-region, or non-Snowflake OUT) are metered at 60/1M rows on Flex. Legacy is always metered at 70/1M — there is no free tier in Legacy for any federation scenario.</p>
 
       <h3>Why is Activation (Streaming) the same rate in both models?</h3>
       <p>Streaming Activation (@1,500/1M rows) was not simplified in the Legacy-to-Flex consolidation — it carries the same rate in both rate cards. It is not tiered in Flex. This is one of the few services where Legacy and Flex are cost-equivalent.</p>
