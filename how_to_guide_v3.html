@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How-To Guide — Legacy vs. Flex Credits Comparison Calculator v3</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F3F4F6; color: #1B2A4A; min-height: 100vh; }
+
+    .site-header { background: #1B2A4A; border-bottom: 3px solid #0057A8; padding: 18px 32px; display: flex; align-items: center; gap: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+    .header-text h1 { font-size: 1.25rem; font-weight: 700; color: #fff; }
+    .header-text .sub { margin-top: 4px; font-size: .85rem; color: #94A3B8; }
+    .hbadge { border-radius: 6px; padding: 5px 12px; font-size: .75rem; font-weight: 700; background: #0057A8; color: #fff; margin-left: auto; }
+
+    .main-wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; display: flex; flex-direction: column; gap: 28px; }
+
+    /* SECTION CARDS */
+    .guide-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+    .guide-card-header { padding: 13px 22px; display: flex; align-items: center; gap: 12px; }
+    .guide-card-header .step-num { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; color: #fff; flex-shrink: 0; }
+    .guide-card-header h2 { font-size: .95rem; font-weight: 700; color: #fff; flex: 1; }
+    .guide-card-header .badge { font-size: .65rem; font-weight: 700; background: rgba(255,255,255,.2); color: #fff; border-radius: 4px; padding: 2px 8px; white-space: nowrap; }
+    .guide-card-body { padding: 20px 22px; }
+
+    .h-blue   .guide-card-header { background: #0057A8; }
+    .h-purple .guide-card-header { background: #4338CA; }
+    .h-teal   .guide-card-header { background: #0891B2; }
+    .h-green  .guide-card-header { background: #059669; }
+    .h-dark   .guide-card-header { background: #0F172A; }
+    .h-amber  .guide-card-header { background: #B45309; }
+    .h-navy   .guide-card-header { background: #1B2A4A; }
+    .h-aela   .guide-card-header { background: #065F46; }
+
+    /* BODY CONTENT */
+    p { font-size: .85rem; line-height: 1.7; color: #374151; margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+    h3 { font-size: .82rem; font-weight: 700; color: #1B2A4A; margin: 16px 0 8px; }
+    h3:first-child { margin-top: 0; }
+
+    /* STEPS */
+    .steps { display: flex; flex-direction: column; gap: 10px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-dot { width: 22px; height: 22px; border-radius: 50%; background: #EFF6FF; border: 2px solid #0057A8; display: flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 800; color: #0057A8; flex-shrink: 0; margin-top: 1px; }
+    .step-text { font-size: .83rem; line-height: 1.6; color: #374151; flex: 1; }
+    .step-text strong { color: #1B2A4A; }
+    .step-text code { background: #F1F5F9; border-radius: 4px; padding: 1px 5px; font-size: .78rem; font-family: 'Menlo','Consolas',monospace; color: #0057A8; }
+
+    /* TABLE */
+    .guide-table { width: 100%; border-collapse: collapse; font-size: .8rem; margin: 12px 0; }
+    .guide-table th { background: #1B2A4A; color: #fff; padding: 8px 12px; text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+    .guide-table td { padding: 8px 12px; border-bottom: 1px solid #F1F5F9; vertical-align: top; color: #374151; }
+    .guide-table tr:last-child td { border-bottom: none; }
+    .guide-table tr:hover td { background: #F8FAFC; }
+    .guide-table td:first-child { font-weight: 600; color: #1B2A4A; white-space: nowrap; }
+    .guide-table .green { color: #059669; font-weight: 700; }
+    .guide-table .amber { color: #F97316; font-weight: 700; }
+    .guide-table .red   { color: #EF4444; font-weight: 700; }
+
+    /* CALLOUT BOXES */
+    .callout { border-radius: 8px; padding: 12px 16px; font-size: .8rem; line-height: 1.6; margin: 12px 0; }
+    .callout strong { font-weight: 700; }
+    .callout-blue  { background: #EFF6FF; border-left: 4px solid #0057A8; color: #1D4ED8; }
+    .callout-green { background: #ECFDF5; border-left: 4px solid #059669; color: #065F46; }
+    .callout-amber { background: #FFFBEB; border-left: 4px solid #F59E0B; color: #92400E; }
+    .callout-purple{ background: #EEF2FF; border-left: 4px solid #4338CA; color: #3730A3; }
+
+    /* TAG CHIPS */
+    .chip { display: inline-block; font-size: .65rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; vertical-align: middle; margin: 0 2px; }
+    .chip-legacy { background: #EEF2FF; color: #3730A3; }
+    .chip-flex   { background: #DCFCE7; color: #166534; }
+    .chip-aela   { background: #ECFDF5; color: #065F46; border: 1px solid #6EE7B7; }
+    .chip-free   { background: #FEF9C3; color: #854D0E; }
+    .chip-scen-a { background: #DBEAFE; color: #1D4ED8; }
+    .chip-scen-b { background: #EDE9FE; color: #6D28D9; }
+
+    /* TOC */
+    .toc { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px 20px; }
+    .toc h3 { font-size: .78rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+    .toc ol { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .toc li { font-size: .82rem; color: #374151; }
+    .toc a { color: #0057A8; text-decoration: none; font-weight: 600; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* TWO-COL LAYOUT */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+    .mini-card { background: #F8FAFC; border-radius: 8px; padding: 12px 14px; font-size: .8rem; line-height: 1.6; color: #374151; }
+    .mini-card strong { display: block; color: #1B2A4A; font-size: .82rem; margin-bottom: 4px; }
+
+    .divider { border: none; border-top: 2px dashed #E2E8F0; margin: 4px 0; }
+
+    @media (max-width: 700px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .site-header { background: #1B2A4A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .guide-card-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-text">
+    <h1>How-To Guide — Legacy vs. Flex Credits Comparison Calculator v3</h1>
+    <div class="sub">Step-by-step reference for running a customer comparison</div>
+    <div style="margin-top:5px;font-size:.7rem;font-weight:700;letter-spacing:.08em;color:#FCA5A5;text-transform:uppercase;">⚠ Confidential — For Internal Use Only</div>
+  </div>
+  <span class="hbadge">v3 · July 2026</span>
+</header>
+
+<div class="main-wrap">
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#s1">Overview — what this calculator does</a></li>
+      <li><a href="#s2">Step 1 — Import actuals from Digital Wallet</a></li>
+      <li><a href="#s3">Step 2 — Set Profile Unification scenarios</a></li>
+      <li><a href="#s4">Step 3 — Configure Zero-Copy / Federation</a></li>
+      <li><a href="#s5">Step 4 — Add Flex-only services</a></li>
+      <li><a href="#s6">Step 5 — Add incremental use cases</a></li>
+      <li><a href="#s7">Step 6 — Read the results panel</a></li>
+      <li><a href="#s8">Step 7 — Run the Burn Forecast</a></li>
+      <li><a href="#s9">Step 8 — Run the Contract Pricing comparison</a></li>
+      <li><a href="#s10">Step 9 — Generate the Summary Report</a></li>
+      <li><a href="#s11">Service reference &amp; unit guide</a></li>
+      <li><a href="#s12">Reading tier badges</a></li>
+      <li><a href="#s13">Common questions &amp; gotchas</a></li>
+    </ol>
+  </div>
+
+  <!-- SECTION 1 — OVERVIEW -->
+  <div class="guide-card h-navy" id="s1">
+    <div class="guide-card-header">
+      <div class="step-num">→</div>
+      <h2>Overview — what this calculator does</h2>
+    </div>
+    <div class="guide-card-body">
+      <p>The calculator takes a single set of volume inputs and prices them simultaneously against two rate cards side by side — the <span class="chip chip-legacy">Legacy</span> Data 360 flat rates and the <span class="chip chip-flex">Flex Credits</span> tiered rates (Apr 2026). It is designed to support renewal conversations where a customer is evaluating whether to stay on their Legacy contract or migrate to Fungible Flex Credits, including the AELA / Unlimited option.</p>
+      <div class="two-col">
+        <div class="mini-card">
+          <strong>Legacy Rate Card</strong>
+          Flat rates per service — no volume tiers. Overage priced at the same flat rate. Metered on Data Services Credits (not fungible across products).
+        </div>
+        <div class="mini-card">
+          <strong>Flex Credits (Fungible)</strong>
+          Tiered rates per usage type — effective rate drops at 300K, 1.5M, and 12.5M credits/month per service. Credits are fungible across all Flex services including Agentforce, LLM Prompts, and Speech.
+        </div>
+      </div>
+      <div class="callout callout-amber" style="margin-top:12px;">
+        <strong>Rate card used:</strong> Flex rates shown are the April 21, 2026 rate card (base tier production). Sandbox uses flat rates with no tiers. All volumes are monthly unless otherwise noted.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 — IMPORT -->
+  <div class="guide-card h-dark" id="s2">
+    <div class="guide-card-header">
+      <div class="step-num">1</div>
+      <h2>Step 1 — Import actuals from Digital Wallet</h2>
+      <span class="badge">Paste Raw Usage Data panel</span>
+    </div>
+    <div class="guide-card-body">
+      <p>Click the dark <strong>"📋 Paste Raw Usage Data"</strong> bar at the top to expand the import panel. This is the fastest way to populate the calculator with real customer data from the Digital Wallet billing report.</p>
+
+      <h3>Option A — Paste from Digital Wallet export</h3>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-text">In the <strong>Digital Wallet</strong>, navigate to the customer's billing report for the actuals date range. Copy the two columns: <strong>Service Name</strong> and <strong>Units Processed</strong>.</div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-text">Set the <strong>Actuals date range</strong> (start and end dates). The calculator shows a scaling factor (e.g. <code>18 days → ×1.69 to monthly</code>) — all volumes will be scaled to monthly averages automatically.</div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-text">Set <strong>"Unification runs in this period"</strong> — how many times did Profile Unification actually execute during this window? <strong>This is critical.</strong> The Digital Wallet reports total rows across all runs; dividing by run count gives rows-per-run for the scenario comparison. Example: a customer running weekly over 18 days = 2 runs → enter <code>2</code>.</div></div>
+        <div class="step"><div class="step-dot">4</div><div class="step-text">Paste the copied rows into the <strong>Option A textarea</strong>. Service names are matched flexibly — "Batch Data Transform", "Batch Profile Unification", "Data Segmentation" etc. all resolve automatically.</div></div>
+        <div class="step"><div class="step-dot">5</div><div class="step-text">Click <strong>"Apply Actuals + Use Cases →"</strong>. The status message confirms how many values were applied.</div></div>
+      </div>
+
+      <h3 style="margin-top:16px;">Option B — Enter manually</h3>
+      <p>Use the individual fields on the right side of the import panel if you're building a hypothetical scenario rather than importing actuals. Enter volumes in the native calculator units (1M rows, MB, etc.) — no date-range scaling is applied to manually entered values.</p>
+
+      <div class="callout callout-blue">
+        <strong>Digital Wallet data format:</strong> The paste expects tab-separated rows in the format <code>Service Name [tab] Units Processed [tab] Rate [tab] Total Credits</code>. Column 2 (Units Processed) is always used — the total credits column is ignored. Commas in numbers are handled automatically.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 — UNIFICATION -->
+  <div class="guide-card h-purple" id="s3">
+    <div class="guide-card-header">
+      <div class="step-num">2</div>
+      <h2>Step 2 — Set Profile Unification scenarios</h2>
+      <span class="badge">Profile Unification row</span>
+    </div>
+    <div class="guide-card-body">
+      <p>Profile Unification has two independent frequency dropdowns — <span class="chip chip-scen-a">Scenario A</span> and <span class="chip chip-scen-b">Scenario B</span> — allowing you to compare two cadences side by side without re-entering data.</p>
+
+      <table class="guide-table">
+        <thead><tr><th>Field</th><th>What to enter</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Volume (1M rows/run)</td><td>Rows processed per individual run — <em>not</em> total rows across the period. If imported from Digital Wallet, this is already calculated correctly (total ÷ runs).</td><td><code>9.275</code></td></tr>
+          <tr><td>Scenario A frequency</td><td>The "what if daily" scenario. Defaults to 1× per day.</td><td>1× per day → 30.4×/mo</td></tr>
+          <tr><td>Scenario B frequency</td><td>The "current / weekly" baseline. Defaults to 1× per week.</td><td>1× per week → 4.3×/mo</td></tr>
+        </tbody>
+      </table>
+
+      <p>Available frequencies range from <strong>Every 15 min</strong> (2,976×/mo) down to <strong>1× per week</strong> (4.3×/mo). The ×/mo figure shown below each dropdown is what gets multiplied against the per-run volume and rate.</p>
+
+      <div class="callout callout-green">
+        <strong>Example:</strong> A customer's Digital Wallet shows 18.55M total rows over 18 days with 2 weekly runs → 9.275M rows/run. Scenario A = daily (to model "what if we ran daily"), Scenario B = weekly (current state). This produces materially different depletion dates, illustrating the business impact of run frequency.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 — ZERO COPY -->
+  <div class="guide-card h-teal" id="s4">
+    <div class="guide-card-header">
+      <div class="step-num">3</div>
+      <h2>Step 3 — Configure Zero-Copy / Federation</h2>
+      <span class="badge">Data Federation row · Flex only</span>
+    </div>
+    <div class="guide-card-body">
+      <p>Zero-Copy has a <strong>scenario selector</strong> that determines whether the Flex column is metered or free. Legacy is always metered at @70/1M regardless of scenario.</p>
+
+      <table class="guide-table">
+        <thead><tr><th>Scenario</th><th>Flex rate</th><th>When to use</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Cross-cloud / cross-region / general OUT <em>(default)</em></td>
+            <td>60/1M rows (tiered)</td>
+            <td>Azure or GCP source; AWS different region; sharing out to any non-Snowflake destination</td>
+          </tr>
+          <tr>
+            <td>Zero Copy IN — same cloud &amp; region (AWS → AWS)</td>
+            <td class="green">Free ✅</td>
+            <td>Source data on AWS in the same region as the customer's Salesforce org</td>
+          </tr>
+          <tr>
+            <td>Zero Copy OUT — Snowflake, same cloud &amp; region</td>
+            <td class="green">Free ✅</td>
+            <td>Sharing data out to Snowflake hosted on AWS in the same region</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-amber">
+        <strong>Note:</strong> "Same cloud &amp; region" means both the data source and the Salesforce Data Cloud org are on the same cloud provider (AWS) and in the same geographic region (e.g. both us-east-1). Cross-region is always metered even on AWS. Any Zero Copy on the legacy Data Services Credit contract is always metered — there is no free tier in Legacy.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 — FLEX ONLY -->
+  <div class="guide-card h-green" id="s5">
+    <div class="guide-card-header">
+      <div class="step-num">4</div>
+      <h2>Step 4 — Add Flex-only services</h2>
+      <span class="badge">Flex-Only Services section</span>
+    </div>
+    <div class="guide-card-body">
+      <p>These services have no Legacy equivalent. They are <strong>additive to the Flex total only</strong> and do not affect the Legacy column or the Legacy burn forecast.</p>
+
+      <table class="guide-table">
+        <thead><tr><th>Service</th><th>Unit</th><th>Multiplier</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Standard / Custom Action</td><td>Actions / month</td><td>×20 prod · ×16 sandbox</td><td>Each Agentforce agent invocation (standard or custom)</td></tr>
+          <tr><td>Standard Prompts</td><td>Prompts / month</td><td>×4</td><td>Salesforce foundational LLM — standard tier</td></tr>
+          <tr><td>Advanced Prompts</td><td>Prompts / month</td><td>×16</td><td>Salesforce foundational LLM — advanced tier (e.g. Opus-class models)</td></tr>
+          <tr><td>Speech to Text</td><td>Hours of transcription / month</td><td>×150</td><td>Real-time transcription via Speech Foundations</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-purple">
+        <strong>Metering rule:</strong> Agentforce actions are only metered when the customer has A1E, A4X, or AELA entitlement AND permissions are correctly configured AND the trigger is automated/system-context OR external/customer-facing. Human-triggered internal employee-facing interactions are unmetered. See the AI Feature Metering Decision Tree for the full logic.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6 — INCREMENTAL USE CASES -->
+  <div class="guide-card h-green" id="s6">
+    <div class="guide-card-header">
+      <div class="step-num">5</div>
+      <h2>Step 5 — Add incremental use cases</h2>
+      <span class="badge">Incremental Use Cases section · inside import panel</span>
+    </div>
+    <div class="guide-card-body">
+      <p>After importing actuals, use this section to layer on projected volumes for <strong>new use cases</strong> the customer is planning. Each use case is additive on top of the actuals baseline.</p>
+
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div><div class="step-text">Click <strong>"+ Add Use Case"</strong> to add a row.</div></div>
+        <div class="step"><div class="step-dot">2</div><div class="step-text">Type a <strong>use case name</strong> at the top of the row (e.g. "Care Management AI", "Prior Auth Automation").</div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-text">Enter the <strong>incremental monthly volume</strong> for each applicable service in the Data 360 fields. Leave zero/blank for services not relevant to this use case.</div></div>
+        <div class="step"><div class="step-dot">4</div><div class="step-text">For Agentforce or AI use cases, fill the <strong>Flex-Only Services</strong> fields (actions/month, prompts/month). These only affect the Flex column.</div></div>
+        <div class="step"><div class="step-dot">5</div><div class="step-text">Repeat for additional use cases. The <strong>green summary bar</strong> shows the total incremental volume across all rows.</div></div>
+        <div class="step"><div class="step-dot">6</div><div class="step-text">Click <strong>"Apply Actuals + Use Cases →"</strong>. Actuals load first; then each use case's volumes are added on top.</div></div>
+      </div>
+
+      <div class="callout callout-blue" style="margin-top:12px;">
+        <strong>Why this matters for AELA:</strong> Adding new use cases increases the projected monthly burn. At higher volumes, Flex tier discounts deepen and the AELA fixed cost becomes an even better deal — the Break-Even chart in the Contract Pricing panel will show this visually.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7 — RESULTS PANEL -->
+  <div class="guide-card h-blue" id="s7">
+    <div class="guide-card-header">
+      <div class="step-num">6</div>
+      <h2>Step 6 — Read the results panel</h2>
+      <span class="badge">Right-side sticky panel</span>
+    </div>
+    <div class="guide-card-body">
+      <p>The sticky panel on the right updates live as you type.</p>
+
+      <table class="guide-table">
+        <thead><tr><th>Element</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td>Verdict card</td><td>Which model is cheaper under Scenario A and by how many credits/month. Green = Flex cheaper; blue/purple = Legacy cheaper.</td></tr>
+          <tr><td>Monthly Totals</td><td>Side-by-side Legacy vs Flex for Scenario A and B. Annual figures are ×12.</td></tr>
+          <tr><td>Δ Flex vs Legacy</td><td>Difference in credits. <span class="green">Green negative</span> = Flex burns fewer credits (cheaper). <span class="red">Red positive</span> = Flex burns more.</td></tr>
+          <tr><td>Category bar chart</td><td>Which services drive the most credits under each model for Scenario A.</td></tr>
+          <tr><td>Total chart</td><td>All four bars: Legacy A, Legacy B, Flex A, Flex B — for at-a-glance comparison.</td></tr>
+          <tr><td>Tier badges</td><td>Coloured badges next to Flex credit values. <strong>Hover any badge</strong> to see tier thresholds and what the badge means.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Tier badge colours</h3>
+      <div class="two-col">
+        <div class="mini-card"><strong><span style="color:#166534;">■ Base</span> — up to 300K credits</strong>Full base rate applies. Most customers start here.</div>
+        <div class="mini-card"><strong><span style="color:#854D0E;">■ T2</span> — 300K to 1.5M credits</strong>~80% of base rate. Significant volume, some benefit.</div>
+        <div class="mini-card"><strong><span style="color:#991B1B;">■ T3</span> — 1.5M to 12.5M credits</strong>~50% of base rate. Meaningful discount begins here.</div>
+        <div class="mini-card"><strong><span style="color:#6B21A8;">■ T4</span> — over 12.5M credits</strong>~20% of base rate. Maximum tier benefit.</div>
+      </div>
+      <p style="margin-top:10px;font-size:.78rem;color:#6B7280;">Tiers reset on the 1st of each calendar month, per usage type. Sandbox uses flat rates with no tiers.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 8 — BURN FORECAST -->
+  <div class="guide-card h-dark" id="s8">
+    <div class="guide-card-header">
+      <div class="step-num">7</div>
+      <h2>Step 7 — Run the Burn Forecast</h2>
+      <span class="badge">📉 Burn Forecast panel · Legacy only</span>
+    </div>
+    <div class="guide-card-body">
+      <p>The burn forecast answers: <em>"Given their current balance and burn rate, when do Legacy credits run out?"</em> It models the Legacy contract only — Flex/AELA has no run-out risk (unlimited or separately entitled).</p>
+
+      <h3>Inputs</h3>
+      <table class="guide-table">
+        <thead><tr><th>Field</th><th>Where to find it</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Credits Remaining</td><td>Digital Wallet — current credit balance</td><td>30,755,589</td></tr>
+          <tr><td>Today's Date</td><td>Pre-filled to today automatically</td><td>7/8/2026</td></tr>
+          <tr><td>Contract End Date</td><td>Customer's order form</td><td>9/30/2027</td></tr>
+          <tr><td>Top-Up Amount</td><td>Optional — proposed additional credit purchase</td><td>250,000,000</td></tr>
+        </tbody>
+      </table>
+
+      <h3>The 5 standard scenarios</h3>
+      <table class="guide-table">
+        <thead><tr><th>Scenario</th><th>Unification</th><th>Top-Up</th></tr></thead>
+        <tbody>
+          <tr><td>1. Current Usage</td><td>Scenario A frequency (matches your import)</td><td>No</td></tr>
+          <tr><td>2. Daily Unification</td><td>1× per day</td><td>No</td></tr>
+          <tr><td>3. Weekly Unification</td><td>1× per week</td><td>No</td></tr>
+          <tr><td>4. Daily + Top Up</td><td>1× per day</td><td>Yes</td></tr>
+          <tr><td>5. Weekly + Top Up</td><td>1× per week</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Reading the run-out date colours</h3>
+      <div class="two-col">
+        <div class="mini-card"><strong class="red">Red</strong> — runs out before contract end date. Customer is at risk.</div>
+        <div class="mini-card"><strong class="amber">Amber</strong> — runs out within 90 days of contract end. Watch closely.</div>
+        <div class="mini-card"><strong style="color:#059669;">Green</strong> — survives past contract end date. Credits will last.</div>
+        <div class="mini-card"><strong style="color:#0057A8;">Blue</strong> — never runs out at this burn rate.</div>
+      </div>
+
+      <p style="margin-top:10px;">The <strong>Days Remaining at EoC</strong> column shows exactly how many days of buffer (green +Nd) or shortfall (red Nd short) against the contract end date.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 9 — CONTRACT PRICING -->
+  <div class="guide-card h-aela" id="s9">
+    <div class="guide-card-header">
+      <div class="step-num">8</div>
+      <h2>Step 8 — Run the Contract Pricing comparison</h2>
+      <span class="badge">💰 Contract Pricing panel</span>
+    </div>
+    <div class="guide-card-body">
+      <p>This panel converts the credit comparison into a <strong>dollar cost comparison</strong> across three contract types. It answers: <em>"Which contract option is most economical at this customer's projected consumption?"</em></p>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <strong>Legacy Rate Card</strong>
+          Enter: Annual Contract Value ($), Credit Entitlement, Term (years).<br>
+          Shows: $/100K rate, overage exposure if volume exceeds entitlement, effective annual cost.
+        </div>
+        <div class="mini-card">
+          <strong>Standard Flex Credits</strong>
+          Enter: Annual Contract Value ($), Credit Entitlement, Term.<br>
+          Shows: same as Legacy — useful for comparing a capped Flex contract vs. AELA.
+        </div>
+      </div>
+      <div class="mini-card" style="margin-top:10px;border-left:3px solid #065F46;">
+        <strong>AELA / Unlimited Flex <span class="chip chip-aela">♾️</span></strong>
+        Enter: Annual Contract Value ($) and Term only. No entitlement — consumption is unlimited.<br>
+        Overage: <strong>N/A</strong>. $/100K: <strong>N/A</strong>. Effective cost = the fixed ACV, always.
+      </div>
+
+      <h3 style="margin-top:16px;">Break-even chart</h3>
+      <p>The line chart shows annual dollar cost vs. credit consumption volume. The <strong>AELA line is flat</strong> — cost never rises no matter how much the customer uses. The Legacy and Flex lines slope upward once volume exceeds their entitlement cap. The point where the AELA flat line crosses below the Legacy/Flex curves is the break-even volume — above that, AELA is always cheaper.</p>
+
+      <div class="callout callout-green">
+        <strong>AELA context:</strong> At a fixed annual fee with unlimited consumption, AELA is most economical when projected annual burn exceeds the Legacy entitlement. Adding new use cases increases projected burn and moves the customer further into AELA's favour.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 10 — SUMMARY REPORT -->
+  <div class="guide-card h-navy" id="s10">
+    <div class="guide-card-header">
+      <div class="step-num">9</div>
+      <h2>Step 9 — Generate the Summary Report</h2>
+      <span class="badge">✦ Generate Summary Report button</span>
+    </div>
+    <div class="guide-card-body">
+      <p>Click the <strong>"✦ Generate Summary Report"</strong> button at the bottom of the page after all inputs are set. The report appears below and includes:</p>
+
+      <div class="steps">
+        <div class="step"><div class="step-dot">✓</div><div class="step-text"><strong>Key finding callout</strong> — single sentence: which model saves how many credits/month at what percentage, for Scenario A.</div></div>
+        <div class="step"><div class="step-dot">✓</div><div class="step-text"><strong>Executive summary narrative</strong> — 4-paragraph plain-English explanation of the comparison, what's driving it, and the Unification frequency impact.</div></div>
+        <div class="step"><div class="step-dot">✓</div><div class="step-text"><strong>4 charts</strong> — service breakdown, all-scenarios totals, annual comparison, per-service Δ (green = Flex cheaper, red = Flex costlier).</div></div>
+        <div class="step"><div class="step-dot">✓</div><div class="step-text"><strong>Pros &amp; Cons panels</strong> — one card each for Legacy and Flex, dynamically generated from the actual numbers.</div></div>
+        <div class="step"><div class="step-dot">✓</div><div class="step-text"><strong>Service-level breakdown table</strong> — every service with Legacy credits, Flex credits, Δ, and Δ% coloured green/red. Includes a reading guide explaining the colour coding.</div></div>
+      </div>
+
+      <p style="margin-top:12px;">Click <strong>"🖨 Print / Save as PDF"</strong> to export. The calculator UI hides and only the report prints — charts scale to full page width.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 11 — SERVICE REFERENCE -->
+  <div class="guide-card h-blue" id="s11">
+    <div class="guide-card-header">
+      <div class="step-num">→</div>
+      <h2>Service reference &amp; unit guide</h2>
+      <span class="badge">What to enter where</span>
+    </div>
+    <div class="guide-card-body">
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>Calculator service</th>
+            <th>Unit</th>
+            <th>Legacy rate</th>
+            <th>Flex base rate</th>
+            <th>Maps from Digital Wallet row</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Data Pipeline (External)</td><td>1M rows/mo</td><td>2,000</td><td>3,500 (tiered)</td><td>Batch Data Pipeline / External Data Pipeline</td></tr>
+          <tr><td>Data Prep / Transforms</td><td>1M rows/mo</td><td>400</td><td>40 (tiered)</td><td>Batch Data Transform</td></tr>
+          <tr><td>Unstructured Processing</td><td>MB/mo</td><td>60</td><td>150 (tiered)</td><td>Unstructured Data Processed</td></tr>
+          <tr><td>Intelligent Processing</td><td>MB/mo</td><td>750</td><td>600 (tiered)</td><td>Intelligent Processing</td></tr>
+          <tr><td>Federation / Zero-Copy</td><td>1M rows/mo</td><td>70</td><td>60 or Free (tiered)</td><td>Data Federation or Sharing Rows Accessed</td></tr>
+          <tr><td>Profile Unification</td><td>1M rows <em>per run</em></td><td>100,000</td><td>75,000 (tiered)</td><td>Batch Profile Unification ÷ run count</td></tr>
+          <tr><td>Data Queries</td><td>1M rows/mo</td><td>2</td><td>3 (tiered)</td><td>Data Queries</td></tr>
+          <tr><td>Segmentation</td><td>1M rows/mo</td><td>20</td><td>50 (tiered)</td><td>Data Segmentation</td></tr>
+          <tr><td>Activation (Batch)</td><td>1M rows/mo</td><td>10</td><td>60 (tiered)</td><td>Batch Activation</td></tr>
+          <tr><td>Activation (Streaming)</td><td>1M rows/mo</td><td>1,500</td><td>1,500 (flat)</td><td>Streaming Activation / Streaming Actions</td></tr>
+          <tr><td>Real-Time Pipeline</td><td>1M events/mo</td><td>70,000</td><td>250,000 (tiered)</td><td>Sub-Second Real-Time Events</td></tr>
+          <tr><td>Code Extension</td><td>Compute units/mo</td><td>40</td><td>40 (tiered)</td><td>Code Extension</td></tr>
+          <tr><td>Agentforce Actions</td><td>Actions/mo</td><td>—</td><td>×20 prod / ×16 sandbox</td><td>Flex only — no Legacy equivalent</td></tr>
+          <tr><td>Standard Prompts</td><td>Prompts/mo</td><td>—</td><td>×4</td><td>Flex only</td></tr>
+          <tr><td>Advanced Prompts</td><td>Prompts/mo</td><td>—</td><td>×16</td><td>Flex only</td></tr>
+          <tr><td>Speech to Text</td><td>Hours/mo</td><td>—</td><td>×150</td><td>Flex only</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-amber" style="margin-top:12px;">
+        <strong>Flex Tier thresholds</strong> (per usage type, per calendar month, production only): Base ≤300K · T2 300K–1.5M · T3 1.5M–12.5M · T4 &gt;12.5M credits. Activation (Streaming) is flat rate — no tiers. Internal Data Pipeline is free (0 credits) in both models.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 12 — TIER BADGES -->
+  <div class="guide-card h-purple" id="s12">
+    <div class="guide-card-header">
+      <div class="step-num">→</div>
+      <h2>Reading tier badges</h2>
+      <span class="badge">Hover any badge for detail</span>
+    </div>
+    <div class="guide-card-body">
+      <p>Tier badges appear next to the Flex credit value for each service row. They show which pricing tier the current monthly volume falls into. <strong>Hover any badge</strong> in the calculator to see the full tier explanation tooltip.</p>
+      <p>A service in <strong>T3 or T4</strong> is getting a substantial discount vs. Legacy flat rates — this is typically where Flex wins most decisively. For example, Segmentation at T3 (1.5M–12.5M credits) costs ~20/1M vs. the Legacy flat rate of 20/1M — identical — but at T4 it drops to 10/1M, half the Legacy rate.</p>
+      <div class="callout callout-purple">
+        <strong>Key insight:</strong> Tier badges in the main calculator show where the customer sits <em>today</em>. Adding incremental use cases may push services into higher tiers, further improving the Flex economics. The break-even chart in the Contract Pricing panel visualises this effect.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 13 — FAQ -->
+  <div class="guide-card h-amber" id="s13">
+    <div class="guide-card-header">
+      <div class="step-num">→</div>
+      <h2>Common questions &amp; gotchas</h2>
+    </div>
+    <div class="guide-card-body">
+
+      <h3>Why is Activation (Streaming) the same rate in both models?</h3>
+      <p>Streaming Activation (@1,500/1M rows) was not simplified in the Legacy-to-Flex consolidation — it carries the same rate in both rate cards. It is not tiered in Flex. This is one of the few services where Legacy and Flex are cost-equivalent.</p>
+
+      <h3>Why does Real-Time Pipeline appear much more expensive on Flex?</h3>
+      <p>The Flex base rate is 250,000/1M events vs. 70,000 on Legacy — ~3.6× higher at the base tier. However, at scale (T3/T4) it drops to 100,000–50,000, which narrows the gap significantly. For customers with very high real-time volumes, check the tier badge — if they're in T3/T4, the effective rate may already be competitive with Legacy.</p>
+
+      <h3>The burn forecast doesn't match my spreadsheet — why?</h3>
+      <p>The most common cause is the <strong>Unification runs in period</strong> field. If this is blank or wrong, per-run volume will be inflated and the monthly burn rate will be far too high. Example: a Digital Wallet export shows 18.55M total rows; with 2 weekly runs over 18 days, the per-run volume is 9.275M rows. Setting "runs in period = 2" corrects this.</p>
+
+      <h3>The Δ column in the Summary table is confusing — green means what?</h3>
+      <p>The Δ column is <em>Flex minus Legacy</em>. A <strong>green negative number</strong> (e.g. −180,000) means Flex burns <em>fewer</em> credits for that service — it costs less on Flex. A <strong>red positive number</strong> (e.g. +54.9K) means Flex burns more. Fewer credits = lower burn rate against the Flex entitlement, so green rows favour migration. Red rows (Segmentation, Activation, Real-Time) have higher Flex base rates but improve substantially at higher volumes via tiers.</p>
+
+      <h3>What do I enter for AELA in the Contract Pricing panel?</h3>
+      <p>Just two fields: <strong>Annual Contract Value</strong> (e.g. $1,050,000) and <strong>Contract Term</strong> (e.g. 2 years). There is no entitlement cap, no overage, and no $/100K rate — these are N/A for unlimited contracts. The AELA line in the break-even chart will always be flat regardless of how much the customer consumes.</p>
+
+      <h3>How do I reset and start over?</h3>
+      <p>Click the <strong>"Reset All Values"</strong> button at the bottom of the right-side panel. This clears all volume inputs, resets frequency selects to their defaults (Scenario A = daily, Scenario B = weekly), restores AELA defaults ($1,050,000 / 2 years), and clears all import and forecast fields.</p>
+
+      <h3>Can I save my inputs between sessions?</h3>
+      <p>Not currently — the calculator is a local HTML file with no persistence. To preserve a session, either leave the browser tab open, or use the <strong>Print / Save as PDF</strong> function from the Summary Report to capture the outputs. A future version could add URL-based state saving.</p>
+
+    </div>
+  </div>
+
+</div><!-- /main-wrap -->
+</body>
+</html>

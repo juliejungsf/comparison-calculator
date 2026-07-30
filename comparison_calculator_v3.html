@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legacy vs. Flex Credits — Comparison</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F3F4F6; color: #1B2A4A; min-height: 100vh; }
+
+    .site-header { background: #1B2A4A; border-bottom: 3px solid #0057A8; padding: 18px 32px; display: flex; align-items: center; gap: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+    .header-text { flex: 1; }
+    .header-text h1 { font-size: 1.25rem; font-weight: 700; color: #fff; }
+    .header-text .sub { margin-top: 4px; font-size: .85rem; color: #94A3B8; }
+    .header-badges { display: flex; gap: 8px; }
+    .hbadge { border-radius: 6px; padding: 5px 12px; font-size: .75rem; font-weight: 700; }
+    .hbadge-legacy { background: #4338CA; color: #fff; }
+    .hbadge-flex   { background: #059669; color: #fff; }
+
+    /* LAYOUT */
+    .main-wrap { max-width: 1400px; margin: 0 auto; padding: 24px 20px 60px; display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+    .inputs-col { display: flex; flex-direction: column; gap: 20px; }
+    .results-col { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* CATEGORY CARDS */
+    .cat-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: visible; }
+    .cat-header { display: flex; align-items: center; gap: 10px; padding: 11px 18px; }
+    .cat-icon { width: 30px; height: 30px; border-radius: 7px; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; font-size: .9rem; flex-shrink: 0; }
+    .cat-title { font-size: .88rem; font-weight: 700; color: #fff; flex: 1; }
+    .cat-header-bg-1 { background: #4338CA; }
+    .cat-header-bg-2 { background: #0891B2; }
+    .cat-header-bg-3 { background: #7C3AED; }
+    .cat-header-bg-4 { background: #0057A8; }
+    .cat-header-bg-5 { background: #059669; }
+    .cat-header-bg-6 { background: #B45309; }
+
+    /* COL HEADER */
+    .col-header { display: grid; grid-template-columns: 1fr 110px 120px 120px; gap: 8px; padding: 5px 18px 4px; background: #F8FAFC; border-bottom: 1px solid #E5E7EB; }
+    .col-label { font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9CA3AF; text-align: right; }
+    .col-label:first-child { text-align: left; }
+    .col-label.legacy { color: #4338CA; }
+    .col-label.flex   { color: #059669; }
+
+    /* SERVICE ROWS */
+    .svc-row { display: grid; grid-template-columns: 1fr 110px 120px 120px; gap: 8px; padding: 9px 18px; border-bottom: 1px solid #F1F5F9; align-items: start; }
+    .svc-row:last-child { border-bottom: none; }
+    .svc-row:hover { background: #F8FAFC; }
+    .svc-name { font-size: .8rem; font-weight: 600; color: #1B2A4A; }
+    .svc-unit { font-size: .68rem; color: #6B7280; margin-top: 2px; }
+
+    /* INPUTS */
+    .vol-wrap input { width: 100%; padding: 5px 8px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: .8rem; text-align: right; background: #FAFAFA; color: #1B2A4A; }
+    .vol-wrap input:focus { outline: none; border-color: #0057A8; box-shadow: 0 0 0 3px rgba(0,87,168,.1); background: #fff; }
+    .vol-unit { font-size: .67rem; color: #9CA3AF; text-align: right; margin-top: 2px; }
+
+    /* CREDIT CELLS */
+    .credit-cell { text-align: right; }
+    .credit-val { font-size: .82rem; font-weight: 700; }
+    .credit-val.zero { color: #D1D5DB; }
+    .credit-val.legacy-val { color: #4338CA; }
+    .credit-val.flex-val   { color: #059669; }
+    .rate-note { font-size: .65rem; color: #9CA3AF; margin-top: 2px; }
+
+    /* FREQ DROPDOWN */
+    .freq-wrap { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+    .freq-select { width: 100%; padding: 4px 6px; border: 1px solid #D1D5DB; border-radius: 5px; font-size: .72rem; background: #FAFAFA; cursor: pointer; }
+    .freq-label-sm { font-size: .65rem; color: #9CA3AF; }
+    .scen-tag { font-size: .58rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 4px; border-radius: 3px; display: inline-block; }
+    .scen-a-tag { background: #DBEAFE; color: #1D4ED8; }
+    .scen-b-tag { background: #EDE9FE; color: #6D28D9; }
+
+    /* FLEX ONLY ROWS */
+    .flex-only { display: grid; grid-template-columns: 1fr 110px 120px; gap: 8px; padding: 9px 18px; border-bottom: 1px solid #F1F5F9; align-items: start; }
+    .flex-only:last-child { border-bottom: none; }
+    .flex-only:hover { background: #F8FAFC; }
+    .col-header-flex-only { display: grid; grid-template-columns: 1fr 110px 120px; gap: 8px; padding: 5px 18px 4px; background: #F8FAFC; border-bottom: 1px solid #E5E7EB; }
+
+    /* TIER BADGE */
+    .tier-badge { display: inline-block; font-size: .6rem; font-weight: 700; padding: 1px 4px; border-radius: 3px; margin-top: 2px; position: relative; cursor: help; }
+    .tier-base { background: #DCFCE7; color: #166534; }
+    .tier-2    { background: #FEF9C3; color: #854D0E; }
+    /* Tier tooltip */
+    .tier-tip { position: relative; display: inline-block; }
+    .tier-tip .tip-box {
+      display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      background: #1B2A4A; color: #fff; font-size: .72rem; line-height: 1.55; font-weight: 400;
+      padding: 9px 12px; border-radius: 8px; white-space: nowrap; z-index: 999;
+      box-shadow: 0 4px 12px rgba(0,0,0,.25); pointer-events: none; min-width: 220px;
+    }
+    .tier-tip .tip-box::after {
+      content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 5px solid transparent; border-top-color: #1B2A4A;
+    }
+    .tier-tip:hover .tip-box { display: block; }
+    .tier-3    { background: #FEE2E2; color: #991B1B; }
+    .tier-4    { background: #F3E8FF; color: #6B21A8; }
+
+    /* RESULTS PANEL */
+    .verdict-card { border-radius: 12px; padding: 18px; text-align: center; }
+    .verdict-card.legacy-wins { background: #4338CA; }
+    .verdict-card.flex-wins   { background: #059669; }
+    .verdict-card.tied        { background: #6B7280; }
+    .verdict-label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.7); margin-bottom: 4px; }
+    .verdict-val { font-size: 1.6rem; font-weight: 800; color: #fff; line-height: 1.1; }
+    .verdict-sub { font-size: .75rem; color: rgba(255,255,255,.65); margin-top: 6px; }
+
+    .results-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+    .results-header { background: #1B2A4A; color: #fff; padding: 11px 18px; font-size: .83rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .results-body { padding: 14px 18px; }
+
+    .compare-row { display: grid; grid-template-columns: 1fr 90px 90px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #F1F5F9; }
+    .compare-row:last-child { border-bottom: none; }
+    .compare-label { font-size: .76rem; color: #374151; }
+    .compare-val { font-size: .8rem; font-weight: 700; text-align: right; }
+    .compare-val.legacy { color: #4338CA; }
+    .compare-val.flex   { color: #059669; }
+    .compare-col-hdr { font-size: .65rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: right; }
+    .compare-col-hdr.legacy { color: #4338CA; }
+    .compare-col-hdr.flex   { color: #059669; }
+
+    .delta-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #F1F5F9; }
+    .delta-row:last-child { border-bottom: none; }
+    .delta-label { font-size: .76rem; color: #374151; }
+    .delta-val { font-size: .8rem; font-weight: 700; }
+    .delta-val.saving  { color: #059669; }
+    .delta-val.costing { color: #EF4444; }
+
+    .chart-wrap { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 16px 18px; }
+    .chart-title { font-size: .8rem; font-weight: 700; color: #1B2A4A; margin-bottom: 12px; }
+
+    .reset-btn { width: 100%; padding: 10px; border: 2px solid #E5E7EB; border-radius: 8px; background: #fff; color: #6B7280; font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .reset-btn:hover { border-color: #EF4444; color: #EF4444; background: #FEF2F2; }
+
+    .disclaimer { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 14px; font-size: .73rem; color: #92400E; line-height: 1.5; }
+    .disclaimer strong { font-weight: 700; }
+
+    .section-divider { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9CA3AF; padding: 6px 18px 2px; background: #F8FAFC; border-bottom: 1px solid #E5E7EB; border-top: 1px solid #E5E7EB; }
+
+    @media (max-width: 1000px) {
+      .main-wrap { grid-template-columns: 1fr; }
+      .results-col { position: static; }
+    }
+
+    /* IMPORT PANEL */
+    .import-bar { max-width: 1400px; margin: 0 auto 0; padding: 16px 20px; }
+    .import-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+    .import-header { background: #0F172A; color: #fff; padding: 11px 18px; font-size: .83rem; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .import-header .toggle-arrow { margin-left: auto; transition: transform .2s; font-size: .75rem; }
+    .import-header.open .toggle-arrow { transform: rotate(180deg); }
+    .import-body { display: none; padding: 16px 18px; }
+    .import-body.open { display: block; }
+    .import-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .import-col h4 { font-size: .75rem; font-weight: 700; color: #374151; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+    .import-col textarea { width: 100%; height: 160px; padding: 8px 10px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: .75rem; font-family: 'Menlo','Consolas',monospace; resize: vertical; background: #F9FAFB; color: #1B2A4A; line-height: 1.5; }
+    .import-col textarea:focus { outline: none; border-color: #0057A8; box-shadow: 0 0 0 3px rgba(0,87,168,.1); background: #fff; }
+    .import-actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+    .import-btn { padding: 8px 18px; border: none; border-radius: 7px; font-size: .8rem; font-weight: 700; cursor: pointer; transition: all .15s; }
+    .import-btn-primary { background: #0057A8; color: #fff; }
+    .import-btn-primary:hover { background: #004A90; }
+    .import-btn-secondary { background: #F1F5F9; color: #374151; border: 1px solid #E2E8F0; }
+    .import-btn-secondary:hover { background: #E2E8F0; }
+    .import-msg { font-size: .75rem; color: #6B7280; }
+    .import-msg.ok  { color: #059669; font-weight: 600; }
+
+    /* INCREMENTAL USE CASES */
+    .incr-section { margin-top: 18px; border-top: 2px dashed #E2E8F0; padding-top: 16px; }
+    .incr-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .incr-header h4 { font-size: .82rem; font-weight: 700; color: #059669; text-transform: uppercase; letter-spacing: .05em; flex: 1; }
+    .incr-header .incr-badge { font-size: .68rem; font-weight: 700; background: #DCFCE7; color: #166534; border-radius: 4px; padding: 2px 8px; }
+    .incr-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .incr-field { display: flex; flex-direction: column; gap: 3px; }
+    .incr-field label { font-size: .68rem; font-weight: 600; color: #059669; text-transform: uppercase; letter-spacing: .04em; }
+    .incr-field input { padding: 5px 8px; border: 1px solid #A7F3D0; border-radius: 5px; font-size: .78rem; background: #F0FDF4; color: #1B2A4A; text-align: right; }
+    .incr-field input:focus { outline: none; border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.1); background: #fff; }
+    .incr-field .incr-unit { font-size: .65rem; color: #6B7280; text-align: right; margin-top: 1px; }
+    .incr-desc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .incr-desc-field { display: flex; flex-direction: column; gap: 3px; }
+    .incr-desc-field label { font-size: .68rem; font-weight: 600; color: #059669; text-transform: uppercase; letter-spacing: .04em; }
+    .incr-desc-field input[type=text] { padding: 5px 8px; border: 1px solid #A7F3D0; border-radius: 5px; font-size: .78rem; background: #F0FDF4; color: #1B2A4A; }
+    .incr-desc-field input[type=text]:focus { outline: none; border-color: #059669; }
+    .incr-uc-row { background: #F0FDF4; border: 1px solid #A7F3D0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+    .incr-uc-row .uc-name { font-size: .78rem; font-weight: 700; color: #065F46; margin-bottom: 6px; }
+    .uc-attachments { margin-top: 8px; border-top: 1px dashed #A7F3D0; padding-top: 8px; }
+    .uc-attach-label { font-size: .67rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+    .uc-attach-btn { font-size: .7rem; font-weight: 600; padding: 2px 10px; border: 1px dashed #A7F3D0; border-radius: 5px; background: #F0FDF4; color: #059669; cursor: pointer; white-space: nowrap; }
+    .uc-attach-btn:hover { background: #DCFCE7; border-color: #6EE7B7; }
+    .uc-file-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .uc-file-chip { display: flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #D1FAE5; border-radius: 20px; padding: 2px 8px 2px 6px; font-size: .7rem; color: #065F46; max-width: 220px; }
+    .uc-file-chip .fc-icon { font-size: .75rem; flex-shrink: 0; }
+    .uc-file-chip .fc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .uc-file-chip .fc-remove { margin-left: 2px; background: none; border: none; color: #9CA3AF; cursor: pointer; font-size: .75rem; padding: 0; line-height: 1; flex-shrink: 0; }
+    .uc-file-chip .fc-remove:hover { color: #EF4444; }
+    .uc-file-chip:hover { background: #ECFDF5; border-color: #6EE7B7; }
+
+    /* AI ANALYZE */
+    .ai-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .ai-analyze-btn { display: flex; align-items: center; gap: 5px; padding: 6px 14px; border: none; border-radius: 7px; background: #7C3AED; color: #fff; font-size: .78rem; font-weight: 700; cursor: pointer; transition: background .15s; }
+    .ai-analyze-btn:hover:not(:disabled) { background: #6D28D9; }
+    .ai-analyze-btn:disabled { background: #C4B5FD; cursor: not-allowed; }
+    .ai-status { font-size: .72rem; color: #6B7280; }
+    .ai-status.ok  { color: #059669; font-weight: 600; }
+    .ai-status.err { color: #EF4444; font-weight: 600; }
+    .ai-status.loading { color: #7C3AED; }
+
+    .incr-summary { background: #ECFDF5; border: 1px solid #6EE7B7; border-radius: 8px; padding: 10px 14px; font-size: .75rem; color: #065F46; line-height: 1.6; display: none; }
+    .incr-summary.show { display: block; }
+    .import-msg.err { color: #EF4444; font-weight: 600; }
+    .import-hint { font-size: .72rem; color: #9CA3AF; margin-top: 6px; line-height: 1.5; }
+    .import-field-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+    .import-field { display: flex; flex-direction: column; gap: 3px; }
+    .import-field label { font-size: .68rem; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: .04em; }
+    .import-field input { padding: 5px 8px; border: 1px solid #D1D5DB; border-radius: 5px; font-size: .78rem; background: #FAFAFA; color: #1B2A4A; text-align: right; }
+    .import-field input:focus { outline: none; border-color: #0057A8; }
+    .date-range-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    .date-range-row label { font-size: .72rem; color: #6B7280; white-space: nowrap; }
+    .date-range-row input[type=date] { padding: 4px 8px; border: 1px solid #D1D5DB; border-radius: 5px; font-size: .78rem; background: #FAFAFA; }
+    .scale-note { font-size: .7rem; color: #0057A8; font-weight: 600; margin-top: 4px; }
+
+    /* SUMMARY PANEL */
+    .summary-section { max-width: 1400px; margin: 24px auto 0; padding: 0 20px 60px; }
+    .summary-trigger { width: 100%; padding: 14px 20px; background: #1B2A4A; color: #fff; border: none; border-radius: 12px; font-size: .9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: background .15s; }
+    .summary-trigger:hover { background: #243860; }
+    .summary-trigger:disabled { background: #9CA3AF; cursor: not-allowed; }
+    .summary-panel { display: none; margin-top: 20px; }
+    .summary-panel.open { display: block; }
+    .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .sum-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+    .sum-card-header { padding: 12px 18px; font-size: .83rem; font-weight: 700; color: #fff; }
+    .sum-card-header.legacy { background: #4338CA; }
+    .sum-card-header.flex   { background: #059669; }
+    .sum-card-header.neutral { background: #1B2A4A; }
+    .sum-card-body { padding: 16px 18px; }
+    .pro-con-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .pro-con-list li { display: flex; gap: 8px; font-size: .8rem; line-height: 1.45; color: #374151; }
+    .pro-con-list li .icon { flex-shrink: 0; font-size: .85rem; }
+    .narrative { font-size: .83rem; line-height: 1.65; color: #374151; }
+    .narrative strong { color: #1B2A4A; }
+    .narrative .highlight-legacy { color: #4338CA; font-weight: 700; }
+    .narrative .highlight-flex   { color: #059669; font-weight: 700; }
+    .sum-chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .sum-chart-wrap { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px; }
+    .sum-chart-title { font-size: .8rem; font-weight: 700; color: #1B2A4A; margin-bottom: 12px; }
+    .print-btn { padding: 10px 24px; background: #0057A8; color: #fff; border: none; border-radius: 8px; font-size: .82rem; font-weight: 700; cursor: pointer; transition: background .15s; }
+    .print-btn:hover { background: #004A90; }
+    .sum-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+    .key-finding { background: #EFF6FF; border-left: 4px solid #0057A8; border-radius: 0 8px 8px 0; padding: 12px 16px; margin-bottom: 12px; font-size: .82rem; color: #1D4ED8; line-height: 1.5; }
+    /* CONTRACT PRICING PANEL */
+    .pricing-section { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+    .pricing-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; margin-bottom: 20px; }
+    .pricing-header { background: #065F46; color: #fff; padding: 13px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .pricing-header h2 { font-size: .92rem; font-weight: 700; flex: 1; }
+    .pricing-header .toggle-arrow { font-size: .75rem; transition: transform .2s; }
+    .pricing-header.open .toggle-arrow { transform: rotate(180deg); }
+    .pricing-body { display: none; padding: 20px; }
+    .pricing-body.open { display: block; }
+
+    /* Three-column contract grid */
+    .contract-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .contract-col { border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .contract-col-header { padding: 11px 16px; font-size: .82rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .contract-col-header.legacy-hdr { background: #4338CA; }
+    .contract-col-header.flex-hdr   { background: #059669; }
+    .contract-col-header.aela-hdr   { background: #065F46; }
+    .contract-col-body { padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+    .pc-field { display: flex; flex-direction: column; gap: 3px; }
+    .pc-field label { font-size: .67rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; }
+    .pc-field input { padding: 6px 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: .82rem; background: #FAFAFA; color: #1B2A4A; }
+    .pc-field input:focus { outline: none; border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.1); background: #fff; }
+    .pc-field input[readonly] { background: #F1F5F9; color: #6B7280; cursor: default; }
+    .pc-field .pc-hint { font-size: .67rem; color: #9CA3AF; }
+    .pc-derived { background: #F8FAFC; border-radius: 7px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .pc-derived-row { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; }
+    .pc-derived-label { color: #6B7280; }
+    .pc-derived-val { font-weight: 700; color: #1B2A4A; }
+    .pc-derived-val.good { color: #059669; }
+    .pc-derived-val.bad  { color: #EF4444; }
+    .pc-derived-val.neutral { color: #0057A8; }
+
+    /* Recommendation banner */
+    .pc-recommendation { border-radius: 10px; padding: 14px 18px; font-size: .83rem; line-height: 1.6; margin-bottom: 20px; }
+    .pc-recommendation.rec-aela   { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; }
+    .pc-recommendation.rec-flex   { background: #F0FDF4; border: 1px solid #86EFAC; color: #166534; }
+    .pc-recommendation.rec-legacy { background: #EEF2FF; border: 1px solid #C7D2FE; color: #3730A3; }
+    .pc-recommendation.rec-none   { background: #F8FAFC; border: 1px solid #E2E8F0; color: #64748B; }
+
+    /* Break-even chart */
+    .pc-chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .pc-chart-wrap { background: #F8FAFC; border-radius: 10px; padding: 16px; }
+    .pc-chart-title { font-size: .78rem; font-weight: 700; color: #1B2A4A; margin-bottom: 10px; }
+
+    /* Winner badge in comparison table */
+    .winner-badge { display: inline-block; font-size: .62rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #DCFCE7; color: #166534; margin-left: 4px; }
+
+    /* BURN FORECAST PANEL */
+    .forecast-section { max-width: 1400px; margin: 0 auto; padding: 0 20px 0; }
+    .forecast-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; margin-bottom: 20px; }
+    .forecast-header { background: #0F172A; color: #fff; padding: 13px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .forecast-header h2 { font-size: .92rem; font-weight: 700; flex: 1; }
+    .forecast-header .toggle-arrow { font-size: .75rem; transition: transform .2s; }
+    .forecast-header.open .toggle-arrow { transform: rotate(180deg); }
+    .forecast-body { display: none; padding: 20px; }
+    .forecast-body.open { display: block; }
+
+    .forecast-inputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .fc-field { display: flex; flex-direction: column; gap: 4px; }
+    .fc-field label { font-size: .68rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; }
+    .fc-field input { padding: 7px 10px; border: 1px solid #D1D5DB; border-radius: 7px; font-size: .82rem; background: #FAFAFA; color: #1B2A4A; }
+    .fc-field input:focus { outline: none; border-color: #0057A8; box-shadow: 0 0 0 3px rgba(0,87,168,.1); background: #fff; }
+    .fc-hint { font-size: .68rem; color: #9CA3AF; margin-top: 2px; }
+
+    /* SCENARIO TABLE */
+    .fc-table-wrap { overflow-x: auto; margin-top: 20px; }
+    .fc-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .fc-table th { background: #1B2A4A; color: #fff; padding: 9px 12px; text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+    .fc-table th.legacy-col { background: #4338CA; }
+    .fc-table th.flex-col   { background: #059669; }
+    .fc-table td { padding: 9px 12px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    .fc-table tr:last-child td { border-bottom: none; }
+    .fc-table tr:hover td { background: #F8FAFC; }
+    .fc-table tr.total-row td { background: #F8FAFC; font-weight: 700; border-top: 2px solid #E5E7EB; }
+    .fc-scen-name { font-weight: 600; color: #1B2A4A; }
+    .fc-freq { font-size: .7rem; color: #6B7280; margin-top: 2px; }
+    .runout-date { font-weight: 700; white-space: nowrap; }
+    .runout-date.red    { color: #EF4444; }
+    .runout-date.amber  { color: #F97316; }
+    .runout-date.green  { color: #059669; }
+    .runout-date.blue   { color: #0057A8; }
+    .fc-burn { color: #374151; }
+    .fc-delta-cell { font-weight: 700; white-space: nowrap; }
+    .fc-delta-cell.saving  { color: #059669; }
+    .fc-delta-cell.costing { color: #EF4444; }
+    .fc-days-badge { display: inline-block; font-size: .65rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
+    .fc-days-badge.extra  { background: #DCFCE7; color: #166534; }
+    .fc-days-badge.fewer  { background: #FEE2E2; color: #991B1B; }
+
+    /* BURN CHART */
+    .fc-chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+    .fc-chart-wrap { background: #F8FAFC; border-radius: 10px; padding: 16px; }
+    .fc-chart-title { font-size: .78rem; font-weight: 700; color: #1B2A4A; margin-bottom: 10px; }
+
+    .fc-summary-box { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 14px 18px; margin-top: 16px; font-size: .8rem; color: #1D4ED8; line-height: 1.6; }
+    .fc-summary-box strong { color: #1B2A4A; }
+
+    .pdf-header { display: none; }
+    @media print {
+      .site-header, .import-bar, .main-wrap, .summary-trigger, .sum-actions { display: none !important; }
+      .summary-section { padding: 0; margin: 0; }
+      .summary-panel { display: block !important; }
+      .pdf-header { display: block !important; background: #1B2A4A; color: #fff; padding: 16px 24px; margin-bottom: 20px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pdf-header h1 { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 3px; }
+      .pdf-header .pdf-sub { font-size: .8rem; color: #94A3B8; }
+      /* Stack everything single-column so charts fill the full page width */
+      .sum-chart-grid, .sum-grid { grid-template-columns: 1fr !important; }
+      .sum-chart-wrap { break-inside: avoid; page-break-inside: avoid; }
+      .sum-chart-wrap canvas { width: 100% !important; height: 280px !important; }
+      .sum-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="pdf-header">
+  <h1>Legacy D360 Credits vs Fungible Flex Credits Comparison</h1>
+  <div class="pdf-sub">Agentforce &amp; Data 360 · <span id="pdf-date"></span></div>
+  <div style="margin-top:5px;font-size:.68rem;font-weight:700;letter-spacing:.08em;color:#FCA5A5;text-transform:uppercase;">⚠ Confidential — For Internal Use Only</div>
+</div>
+<script>document.getElementById('pdf-date').textContent = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});</script>
+
+<header class="site-header">
+  <div class="header-text">
+    <h1>Legacy vs. Flex Credits — Comparison Calculator</h1>
+    <div class="sub">Enter volumes once · see both rate cards side-by-side · Scenario A/B for Unification frequency</div>
+    <div style="margin-top:5px;font-size:.7rem;font-weight:700;letter-spacing:.08em;color:#FCA5A5;text-transform:uppercase;">⚠ Confidential — For Internal Use Only</div>
+  </div>
+  <div class="header-badges">
+    <span class="hbadge hbadge-legacy">Legacy Rate Card</span>
+    <span class="hbadge hbadge-flex">Flex Credits Apr 2026</span>
+    <a href="how_to_guide_v3.html" target="_blank" style="margin-left:12px;padding:5px 14px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:6px;font-size:.75rem;font-weight:700;color:#fff;text-decoration:none;white-space:nowrap;" title="Open How-To Guide in new window">📖 How-To Guide ↗</a>
+  </div>
+</header>
+
+<!-- IMPORT PANEL -->
+<div class="import-bar">
+  <div class="import-card">
+    <div class="import-header" id="import-toggle" onclick="toggleImport()">
+      📋 Paste Raw Usage Data — auto-fill volumes from actuals
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="import-body" id="import-body">
+      <p class="import-hint" style="margin-bottom:14px;">Paste numbers from the Digital Wallet billing report below. You can paste tab-separated rows, or fill individual fields. Specify the date range so we can scale to monthly averages.</p>
+
+      <div class="date-range-row" style="margin-bottom:10px;">
+        <label>Actuals date range:</label>
+        <input type="date" id="imp-date-start" />
+        <label>to</label>
+        <input type="date" id="imp-date-end" />
+        <span class="scale-note" id="scale-note">Enter dates to see scaling factor</span>
+      </div>
+      <div class="date-range-row" style="margin-bottom:14px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:8px 12px;">
+        <label style="color:#1D4ED8;font-weight:600;">Unification runs in this period:</label>
+        <input type="number" id="imp-unif-runs" min="1" step="1" placeholder="e.g. 2" style="width:80px;padding:4px 8px;border:1px solid #93C5FD;border-radius:5px;font-size:.8rem;" oninput="parsePaste();previewImport()" />
+        <span style="font-size:.72rem;color:#1D4ED8;">
+          How many times did Unification actually run during this period?
+          The Digital Wallet "Units Processed" is the <em>total</em> rows across all runs —
+          dividing by run count gives rows-per-run for the scenario comparison.
+          Example: weekly cadence over 18 days = 2 runs
+        </span>
+      </div>
+
+      <div class="import-grid">
+        <div class="import-col">
+          <h4>Option A — Paste tab/comma data</h4>
+          <textarea id="imp-paste" placeholder="Paste rows from your billing export here.&#10;&#10;Expected format (one row per line):&#10;Service Name [tab] Units Processed&#10;&#10;Example:&#10;Batch Data Pipeline	120.98&#10;Batch Profile Unification	18.55&#10;Data Segmentation	11466.60&#10;Data Queries	1350.00&#10;&#10;Service names are matched flexibly — partial matches work." oninput="debouncedParsePaste()"></textarea>
+          <div class="import-hint">Tip: copy the "Units Processed" column from the Digital Wallet billing report alongside the service name column and paste here.</div>
+        </div>
+        <div class="import-col">
+          <h4>Option B — Enter fields manually</h4>
+          <div class="import-field-row">
+            <div class="import-field"><label>Data Pipeline (1M rows)</label><input type="number" id="imp-pipeline" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Prep / Transforms (1M rows)</label><input type="number" id="imp-prep" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Unstructured (MB)</label><input type="number" id="imp-unstr" min="0" step="1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Intelligent Proc (MB)</label><input type="number" id="imp-intel" min="0" step="1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Federation / Sharing (1M rows)</label><input type="number" id="imp-fed" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Unification (1M rows/run)</label><input type="number" id="imp-unif" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Queries (1M rows)</label><input type="number" id="imp-qry" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Segmentation (1M rows)</label><input type="number" id="imp-seg" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Activation Batch (1M rows)</label><input type="number" id="imp-act" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Activation Streaming (1M rows)</label><input type="number" id="imp-act-stream" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Real-Time Events (1M)</label><input type="number" id="imp-rt" min="0" step="0.1" placeholder="0" oninput="previewImport()" /></div>
+            <div class="import-field"><label>Code Extension (units)</label><input type="number" id="imp-code" min="0" step="1" placeholder="0" oninput="previewImport()" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INCREMENTAL USE CASES -->
+      <div class="incr-section">
+        <div class="incr-header">
+          <h4>➕ Incremental Use Cases</h4>
+          <span class="incr-badge">Additive to actuals above</span>
+          <button class="import-btn import-btn-secondary" style="padding:4px 12px;font-size:.75rem;" onclick="addUseCase()">+ Add Use Case</button>
+        </div>
+        <p class="import-hint" style="margin-bottom:12px;">Enter projected monthly volumes for new use cases. These are added on top of the actuals. Flex-only services (Agentforce, LLM Prompts, Speech) only affect the Flex column.</p>
+
+        <div id="uc-rows"></div>
+        <div class="incr-summary" id="incr-summary"></div>
+      </div>
+
+      <div class="import-actions">
+        <button class="import-btn import-btn-primary" onclick="applyImport()">Apply Actuals + Use Cases →</button>
+        <button class="import-btn import-btn-secondary" onclick="clearImport()">Clear All</button>
+        <span class="import-msg" id="imp-msg"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main-wrap">
+<div class="inputs-col">
+
+  <!-- DATA PIPELINE & TRANSFORMS -->
+  <div class="cat-card">
+    <div class="cat-header cat-header-bg-1">
+      <div class="cat-icon">🔗</div>
+      <div class="cat-title">Connect, Harmonize, Unify</div>
+    </div>
+    <div class="col-header">
+      <div class="col-label">Service</div>
+      <div class="col-label">Volume / mo</div>
+      <div class="col-label legacy">Legacy Credits</div>
+      <div class="col-label flex">Flex Credits</div>
+    </div>
+
+    <!-- External Data Pipeline vs Data 360 Streaming Pipeline -->
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Data Pipeline (External)</div>
+        <div class="svc-unit">millions of rows processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: Ext. Data Pipeline @2K/1M · Flex: Batch ingestion = <strong style="color:#059669;">Free ✅</strong> · Streaming = tiered from 3.5K/1M</div>
+        <div class="freq-wrap" style="margin-top:6px;max-width:320px;">
+          <select id="pipeline-type" class="freq-select" onchange="calc()" title="Batch ingestion from external sources is unmetered (free) on Flex. Streaming pipelines are metered.">
+            <option value="batch">Batch ingestion (from external source) — Free on Flex ✅</option>
+            <option value="streaming">Streaming pipeline — tiered from 3,500/1M on Flex</option>
+          </select>
+          <div class="freq-label-sm">Flex rate: <span id="pipeline-type-note-free" style="color:#059669;font-weight:700;">0 — Free ✅</span><span id="pipeline-type-note-metered" style="display:none;">3,500/1M rows (tiered)</span> · Legacy always metered @2,000/1M</div>
+        </div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-pipeline" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-pipeline">0</div>
+        <div class="rate-note">@2,000/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-pipeline">0</div>
+        <div class="rate-note" id="rn-F-pipeline">Free ✅</div>
+      </div>
+    </div>
+
+    <!-- Data Transforms vs Data 360 Prep -->
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Data Prep / Transforms</div>
+        <div class="svc-unit">millions of rows processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: Data Transforms @400 · Flex: D360 Prep tiered from 40</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-prep" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-prep">0</div>
+        <div class="rate-note">@400/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-prep">0</div>
+        <div class="rate-note" id="rn-F-prep">tiered</div>
+      </div>
+    </div>
+
+    <!-- Unstructured Data -->
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Unstructured Data Processing</div>
+        <div class="svc-unit">megabytes processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @60/MB · Flex: D360 Unstructured tiered from 150/MB</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-unstr" min="0" step="1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">MB</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-unstr">0</div>
+        <div class="rate-note">@60/MB</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-unstr">0</div>
+        <div class="rate-note" id="rn-F-unstr">tiered</div>
+      </div>
+    </div>
+
+    <!-- Intelligent Processing -->
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Intelligent Processing</div>
+        <div class="svc-unit">megabytes processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @750/MB · Flex: D360 Intelligent tiered from 600/MB</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-intel" min="0" step="1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">MB</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-intel">0</div>
+        <div class="rate-note">@750/MB</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-intel">0</div>
+        <div class="rate-note" id="rn-F-intel">tiered</div>
+      </div>
+    </div>
+
+    <!-- Data Federation -->
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Data Federation / Zero-Copy Sharing</div>
+        <div class="svc-unit">millions of rows accessed/shared</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: Fed @70 · Share @800 · Flex: D360 Zero-Copy — rate depends on scenario below</div>
+        <div class="freq-wrap" style="margin-top:6px;max-width:320px;">
+          <select id="fed-scenario" class="freq-select" onchange="calc()" title="Zero Copy on Flex is free in two scenarios; all others are metered at 60 credits/1M rows (tiered). Legacy is always metered.">
+            <option value="metered">Cross-cloud / cross-region / general OUT (60/1M tiered)</option>
+            <option value="free-in">Zero Copy IN — same cloud &amp; region (AWS → AWS) — Free ✅</option>
+            <option value="free-out">Zero Copy OUT — Snowflake, same cloud &amp; region — Free ✅</option>
+          </select>
+          <div class="freq-label-sm">Flex rate: <span id="fed-scenario-note-free" style="color:#059669;font-weight:700;display:none;">0 — Free ✅</span><span id="fed-scenario-note-metered">60/1M rows (tiered)</span> · Legacy always metered @70/1M</div>
+        </div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-fed" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-fed">0</div>
+        <div class="rate-note">@70/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-fed">0</div>
+        <div class="rate-note" id="rn-F-fed">tiered</div>
+      </div>
+    </div>
+
+    <!-- Profile Unification -->
+    <div class="svc-row" style="grid-template-columns:1fr 110px 120px 120px;">
+      <div>
+        <div class="svc-name">Profile Unification</div>
+        <div class="svc-unit">millions of rows per run</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @100K/1M · Flex: D360 Unification tiered from 75K/1M</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+          <div class="freq-wrap">
+            <div class="scen-tag scen-a-tag" style="margin-bottom:2px;">Scenario A</div>
+            <select id="pu-freq-a" class="freq-select" onchange="calc()">
+              <option value="2976">Every 15 min</option>
+              <option value="1488">Every 30 min</option>
+              <option value="992">Every 45 min</option>
+              <option value="744">Every 60 min</option>
+              <option value="288">4× per day</option>
+              <option value="144">2× per day</option>
+              <option value="30.4" selected>1× per day</option>
+              <option value="21.7">5× per week</option>
+              <option value="13">3× per week</option>
+              <option value="8.7">2× per week</option>
+              <option value="4.3">1× per week</option>
+            </select>
+            <div class="freq-label-sm">≈ <strong id="pu-mo-a">30.4</strong>×/mo</div>
+          </div>
+          <div class="freq-wrap">
+            <div class="scen-tag scen-b-tag" style="margin-bottom:2px;">Scenario B</div>
+            <select id="pu-freq-b" class="freq-select" onchange="calc()">
+              <option value="2976">Every 15 min</option>
+              <option value="1488">Every 30 min</option>
+              <option value="992">Every 45 min</option>
+              <option value="744">Every 60 min</option>
+              <option value="288">4× per day</option>
+              <option value="144">2× per day</option>
+              <option value="30.4">1× per day</option>
+              <option value="21.7">5× per week</option>
+              <option value="13">3× per week</option>
+              <option value="8.7">2× per week</option>
+              <option value="4.3" selected>1× per week</option>
+            </select>
+            <div class="freq-label-sm">≈ <strong id="pu-mo-b">4.3</strong>×/mo</div>
+          </div>
+        </div>
+      </div>
+      <div class="vol-wrap" style="align-self:start;">
+        <input type="number" id="v-unif" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows/run</div>
+      </div>
+      <div class="credit-cell" style="align-self:start;">
+        <div style="margin-bottom:4px;">
+          <div class="scen-tag scen-a-tag">A</div>
+          <div class="credit-val zero legacy-val" id="cr-L-unif-a">0</div>
+        </div>
+        <div>
+          <div class="scen-tag scen-b-tag">B</div>
+          <div class="credit-val zero legacy-val" id="cr-L-unif-b">0</div>
+        </div>
+      </div>
+      <div class="credit-cell" style="align-self:start;">
+        <div style="margin-bottom:4px;">
+          <div class="scen-tag scen-a-tag">A</div>
+          <div class="credit-val zero flex-val" id="cr-F-unif-a">0</div>
+          <div id="tier-unif-a"></div>
+        </div>
+        <div>
+          <div class="scen-tag scen-b-tag">B</div>
+          <div class="credit-val zero flex-val" id="cr-F-unif-b">0</div>
+          <div id="tier-unif-b"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUERIES & ACTIONS -->
+  <div class="cat-card">
+    <div class="cat-header cat-header-bg-4">
+      <div class="cat-icon">🎯</div>
+      <div class="cat-title">Queries &amp; Actions</div>
+    </div>
+    <div class="col-header">
+      <div class="col-label">Service</div>
+      <div class="col-label">Volume / mo</div>
+      <div class="col-label legacy">Legacy Credits</div>
+      <div class="col-label flex">Flex Credits</div>
+    </div>
+
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Data Queries</div>
+        <div class="svc-unit">millions of rows processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @2/1M · Flex: D360 Queries tiered from 3/1M</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-qry" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-qry">0</div>
+        <div class="rate-note">@2/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-qry">0</div>
+        <div class="rate-note" id="rn-F-qry">tiered</div>
+      </div>
+    </div>
+
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Segmentation</div>
+        <div class="svc-unit">millions of rows processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @20/1M · Flex: D360 Segmentation tiered from 50/1M</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-seg" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-seg">0</div>
+        <div class="rate-note">@20/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-seg">0</div>
+        <div class="rate-note" id="rn-F-seg">tiered</div>
+      </div>
+    </div>
+
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Activation (Batch)</div>
+        <div class="svc-unit">millions of rows processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @10/1M · Flex: D360 Activation tiered from 60/1M</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-act" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-act">0</div>
+        <div class="rate-note">@10/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-act">0</div>
+        <div class="rate-note" id="rn-F-act">tiered</div>
+      </div>
+    </div>
+
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Activation (Streaming)</div>
+        <div class="svc-unit">millions of rows processed</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @1,500/1M · Flex: @1,500/1M — same rate both models (flat, no tier)</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-act-stream" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M rows</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-act-stream">0</div>
+        <div class="rate-note">@1,500/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-act-stream">0</div>
+        <div class="rate-note">@1,500/1M</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REAL-TIME -->
+  <div class="cat-card">
+    <div class="cat-header cat-header-bg-2">
+      <div class="cat-icon">⚡</div>
+      <div class="cat-title">Real-Time Processing</div>
+    </div>
+    <div class="col-header">
+      <div class="col-label">Service</div>
+      <div class="col-label">Volume / mo</div>
+      <div class="col-label legacy">Legacy Credits</div>
+      <div class="col-label flex">Flex Credits</div>
+    </div>
+
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Real-Time Events / Pipeline</div>
+        <div class="svc-unit">millions of combined events, API &amp; actions</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: Sub-Second Real-Time @70K/1M · Flex: D360 Real-Time tiered from 250K/1M</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-rt" min="0" step="0.1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">1M events</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-rt">0</div>
+        <div class="rate-note">@70,000/1M</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-rt">0</div>
+        <div class="rate-note" id="rn-F-rt">tiered</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPUTE -->
+  <div class="cat-card">
+    <div class="cat-header cat-header-bg-6">
+      <div class="cat-icon">⚙️</div>
+      <div class="cat-title">Compute</div>
+    </div>
+    <div class="col-header">
+      <div class="col-label">Service</div>
+      <div class="col-label">Volume / mo</div>
+      <div class="col-label legacy">Legacy Credits</div>
+      <div class="col-label flex">Flex Credits</div>
+    </div>
+    <div class="svc-row">
+      <div>
+        <div class="svc-name">Code Extension</div>
+        <div class="svc-unit">compute units</div>
+        <div class="svc-unit" style="margin-top:3px;font-size:.65rem;color:#9CA3AF;">Legacy: @40/unit flat · Flex: D360 Code Ext tiered from 40/unit</div>
+      </div>
+      <div class="vol-wrap">
+        <input type="number" id="v-code" min="0" step="1" placeholder="0" oninput="debouncedCalc()" />
+        <div class="vol-unit">compute units</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero legacy-val" id="cr-L-code">0</div>
+        <div class="rate-note">@40/unit</div>
+      </div>
+      <div class="credit-cell">
+        <div class="credit-val zero flex-val" id="cr-F-code">0</div>
+        <div class="rate-note" id="rn-F-code">tiered</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLEX-ONLY SERVICES -->
+  <div class="cat-card">
+    <div class="cat-header cat-header-bg-5">
+      <div class="cat-icon">🤖</div>
+      <div class="cat-title">Flex-Only Services <span style="font-size:.72rem;opacity:.75;">(no legacy equivalent)</span></div>
+    </div>
+    <div class="col-header-flex-only">
+      <div class="col-label">Service</div>
+      <div class="col-label">Volume / mo</div>
+      <div class="col-label flex">Flex Credits</div>
+    </div>
+
+    <div class="section-divider">Agentforce Actions</div>
+    <div class="flex-only">
+      <div><div class="svc-name">Standard / Custom Action</div><div class="svc-unit">actions (×20 prod / ×16 sandbox)</div></div>
+      <div class="vol-wrap"><input type="number" id="v-af" min="0" step="1" placeholder="0" oninput="debouncedCalc()" /></div>
+      <div class="credit-cell"><div class="credit-val zero flex-val" id="cr-F-af">0</div><div class="rate-note">×20 prod</div></div>
+    </div>
+
+    <div class="section-divider">LLM Prompts</div>
+    <div class="flex-only">
+      <div><div class="svc-name">Standard Prompts</div><div class="svc-unit">prompts (×4)</div></div>
+      <div class="vol-wrap"><input type="number" id="v-llm-std" min="0" step="1" placeholder="0" oninput="debouncedCalc()" /></div>
+      <div class="credit-cell"><div class="credit-val zero flex-val" id="cr-F-llm-std">0</div></div>
+    </div>
+    <div class="flex-only">
+      <div><div class="svc-name">Advanced Prompts</div><div class="svc-unit">prompts (×16)</div></div>
+      <div class="vol-wrap"><input type="number" id="v-llm-adv" min="0" step="1" placeholder="0" oninput="debouncedCalc()" /></div>
+      <div class="credit-cell"><div class="credit-val zero flex-val" id="cr-F-llm-adv">0</div></div>
+    </div>
+
+    <div class="section-divider">Speech Foundations</div>
+    <div class="flex-only">
+      <div><div class="svc-name">Speech to Text</div><div class="svc-unit">hours of transcription (×150)</div></div>
+      <div class="vol-wrap"><input type="number" id="v-stt" min="0" step="1" placeholder="0" oninput="debouncedCalc()" /></div>
+      <div class="credit-cell"><div class="credit-val zero flex-val" id="cr-F-stt">0</div></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Mapping notes:</strong> Batch ingestion from external sources is <strong>unmetered (free) on Flex</strong>; only Streaming Pipelines are metered (tiered from 3,500/1M). Legacy Data Transforms (@400) maps to Flex D360 Prep (tiered from 40). Legacy Sub-Second Real-Time Events (@70K) maps to Flex D360 Real-Time Pipeline (tiered from 250K). Unification, Segmentation, Queries, Activation, Unstructured, Intelligent Processing, and Code Extension have direct equivalents. Flex volume tiers: Base ≤300K, T2 300K–1.5M, T3 1.5M–125M, T4 &gt;125M credits. Grand totals use Scenario A for Unification; Scenario B shown separately. Flex-only services are additive to the Flex total only.
+  </div>
+
+</div><!-- /inputs-col -->
+
+<div class="results-col">
+
+  <!-- VERDICT -->
+  <div class="verdict-card tied" id="verdict-card">
+    <div class="verdict-label">Scenario A — Monthly Difference</div>
+    <div class="verdict-val" id="verdict-val">—</div>
+    <div class="verdict-sub" id="verdict-sub">Enter volumes to compare</div>
+  </div>
+
+  <!-- SIDE-BY-SIDE TOTALS -->
+  <div class="results-card">
+    <div class="results-header">
+      Monthly Totals
+      <span style="font-size:.7rem;font-weight:400;opacity:.7;">Scenario A / B for Unification</span>
+    </div>
+    <div class="results-body">
+      <div class="compare-row" style="padding-bottom:4px;">
+        <div></div>
+        <div class="compare-col-hdr legacy">Legacy</div>
+        <div class="compare-col-hdr flex">Flex</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label"><span class="scen-tag scen-a-tag">A</span> Monthly</div>
+        <div class="compare-val legacy" id="tot-L-a">0</div>
+        <div class="compare-val flex"   id="tot-F-a">0</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label"><span class="scen-tag scen-a-tag">A</span> Annual</div>
+        <div class="compare-val legacy" id="tot-L-a-yr">0</div>
+        <div class="compare-val flex"   id="tot-F-a-yr">0</div>
+      </div>
+      <div class="compare-row" style="margin-top:6px;">
+        <div class="compare-label"><span class="scen-tag scen-b-tag">B</span> Monthly</div>
+        <div class="compare-val legacy" id="tot-L-b">0</div>
+        <div class="compare-val flex"   id="tot-F-b">0</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-label"><span class="scen-tag scen-b-tag">B</span> Annual</div>
+        <div class="compare-val legacy" id="tot-L-b-yr">0</div>
+        <div class="compare-val flex"   id="tot-F-b-yr">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELTA -->
+  <div class="results-card">
+    <div class="results-header">Δ Flex vs. Legacy</div>
+    <div class="results-body">
+      <div class="delta-row">
+        <div class="delta-label"><span class="scen-tag scen-a-tag">A</span> Monthly Δ</div>
+        <div class="delta-val" id="delta-mo-a">—</div>
+      </div>
+      <div class="delta-row">
+        <div class="delta-label"><span class="scen-tag scen-a-tag">A</span> Annual Δ</div>
+        <div class="delta-val" id="delta-yr-a">—</div>
+      </div>
+      <div class="delta-row" style="margin-top:6px;">
+        <div class="delta-label"><span class="scen-tag scen-b-tag">B</span> Monthly Δ</div>
+        <div class="delta-val" id="delta-mo-b">—</div>
+      </div>
+      <div class="delta-row">
+        <div class="delta-label"><span class="scen-tag scen-b-tag">B</span> Annual Δ</div>
+        <div class="delta-val" id="delta-yr-b">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAR CHART -->
+  <div class="chart-wrap">
+    <div class="chart-title">Monthly Credits by Category — Scenario A</div>
+    <canvas id="catChart" height="220"></canvas>
+  </div>
+
+  <!-- TOTAL CHART -->
+  <div class="chart-wrap">
+    <div class="chart-title">Total Monthly: Legacy vs. Flex (Scenario A &amp; B)</div>
+    <canvas id="totalChart" height="160"></canvas>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">Reset All Values</button>
+</div>
+</div>
+
+<!-- BURN FORECAST SECTION -->
+<div class="forecast-section">
+  <div class="forecast-card">
+    <div class="forecast-header" id="fc-toggle" onclick="toggleForecast()">
+      <h2>📉 Burn Forecast — When Do Credits Run Out?</h2>
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="forecast-body" id="fc-body">
+      <p style="font-size:.8rem;color:#6B7280;margin-bottom:16px;">Uses volumes from the calculator above to derive a monthly burn rate, then projects against your remaining balance. Fill in contract details and click Run Forecast.</p>
+
+      <div class="forecast-inputs">
+        <div class="fc-field">
+          <label>Credits Remaining</label>
+          <input type="number" id="fc-balance" placeholder="e.g. 30755589" oninput="runForecast()" />
+          <div class="fc-hint">Current balance as of today</div>
+        </div>
+        <div class="fc-field">
+          <label>Today's Date</label>
+          <input type="date" id="fc-today" oninput="runForecast()" />
+          <div class="fc-hint">Burn starts from this date</div>
+        </div>
+        <div class="fc-field">
+          <label>Contract End Date</label>
+          <input type="date" id="fc-end" oninput="runForecast()" />
+          <div class="fc-hint">Target: credits should last until here</div>
+        </div>
+        <div class="fc-field">
+          <label>Top-Up Amount (optional)</label>
+          <input type="number" id="fc-topup" placeholder="e.g. 250000000" oninput="runForecast()" />
+          <div class="fc-hint">Additional credits added to balance</div>
+        </div>
+      </div>
+
+      <!-- SCENARIO TABLE -->
+      <div class="fc-table-wrap">
+        <table class="fc-table" id="fc-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Unification Freq</th>
+              <th class="legacy-col">Burn / mo</th>
+              <th class="legacy-col">Credits Run-Out</th>
+              <th class="legacy-col">Survives to EoC?</th>
+              <th class="legacy-col">Days Remaining at EoC</th>
+            </tr>
+          </thead>
+          <tbody id="fc-tbody">
+            <tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:24px;">Enter volumes in the calculator above and contract details here, then results will appear automatically.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- BURN CHARTS -->
+      <div class="fc-chart-row" id="fc-chart-row" style="display:none;">
+        <div class="fc-chart-wrap">
+          <div class="fc-chart-title">Monthly Burn Rate by Scenario (Legacy)</div>
+          <div style="position:relative;width:100%;height:240px;"><canvas id="fcBurnChart"></canvas></div>
+        </div>
+        <div class="fc-chart-wrap">
+          <div class="fc-chart-title">Days Until Run-Out by Scenario</div>
+          <div style="position:relative;width:100%;height:240px;"><canvas id="fcDaysChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- SUMMARY BOX -->
+      <div class="fc-summary-box" id="fc-summary-box" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTRACT PRICING PANEL -->
+<div class="pricing-section">
+  <div class="pricing-card">
+    <div class="pricing-header" id="pc-toggle" onclick="togglePricing()">
+      <h2>💰 Contract Pricing Comparison — Legacy vs. Standard Flex vs. AELA Unlimited</h2>
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="pricing-body" id="pc-body">
+      <p style="font-size:.8rem;color:#6B7280;margin-bottom:16px;">Enter annual contract values and entitlements to compare cost efficiency across contract types. Projected consumption is pulled from the volumes in the calculator above.</p>
+
+      <div class="contract-cols">
+
+        <!-- LEGACY -->
+        <div class="contract-col">
+          <div class="contract-col-header legacy-hdr">🔷 Legacy Rate Card</div>
+          <div class="contract-col-body">
+            <div class="pc-field">
+              <label>Annual Contract Value ($)</label>
+              <input type="number" id="pc-L-acv" placeholder="e.g. 1500000" oninput="calcPricing()" />
+              <div class="pc-hint">Total annual spend on this contract</div>
+            </div>
+            <div class="pc-field">
+              <label>Credit Entitlement (annual)</label>
+              <input type="number" id="pc-L-credits" placeholder="e.g. 500000000" oninput="calcPricing()" />
+              <div class="pc-hint">Credits included per year</div>
+            </div>
+            <div class="pc-field">
+              <label>Contract Term (years)</label>
+              <input type="number" id="pc-L-term" value="1" min="1" max="5" step="1" oninput="calcPricing()" />
+            </div>
+            <div class="pc-derived" id="pc-L-derived">
+              <div class="pc-derived-row"><span class="pc-derived-label">$/100K credits</span><span class="pc-derived-val" id="pc-L-rate">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Proj. annual burn</span><span class="pc-derived-val" id="pc-L-burn">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Overage exposure</span><span class="pc-derived-val bad" id="pc-L-overage">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Credits unused</span><span class="pc-derived-val" id="pc-L-unused">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Effective $/yr</span><span class="pc-derived-val" id="pc-L-effcost">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STANDARD FLEX -->
+        <div class="contract-col">
+          <div class="contract-col-header flex-hdr">🟢 Standard Flex Credits</div>
+          <div class="contract-col-body">
+            <div class="pc-field">
+              <label>Annual Contract Value ($)</label>
+              <input type="number" id="pc-F-acv" placeholder="e.g. 1050000" oninput="calcPricing()" />
+            </div>
+            <div class="pc-field">
+              <label>Credit Entitlement (annual)</label>
+              <input type="number" id="pc-F-credits" placeholder="e.g. 250000000" oninput="calcPricing()" />
+            </div>
+            <div class="pc-field">
+              <label>Contract Term (years)</label>
+              <input type="number" id="pc-F-term" value="2" min="1" max="5" step="1" oninput="calcPricing()" />
+            </div>
+            <div class="pc-derived">
+              <div class="pc-derived-row"><span class="pc-derived-label">$/100K credits</span><span class="pc-derived-val" id="pc-F-rate">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Proj. annual burn</span><span class="pc-derived-val" id="pc-F-burn">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Overage exposure</span><span class="pc-derived-val bad" id="pc-F-overage">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Credits unused</span><span class="pc-derived-val" id="pc-F-unused">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Effective $/yr</span><span class="pc-derived-val" id="pc-F-effcost">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AELA -->
+        <div class="contract-col">
+          <div class="contract-col-header aela-hdr">♾️ AELA / Unlimited Flex</div>
+          <div class="contract-col-body">
+            <div class="pc-field">
+              <label>Annual Contract Value ($)</label>
+              <input type="number" id="pc-A-acv" value="1050000" oninput="calcPricing()" />
+              <div class="pc-hint">Fixed annual fee — truly unlimited consumption</div>
+            </div>
+            <div class="pc-field">
+              <label>Contract Term (years)</label>
+              <input type="number" id="pc-A-term" value="2" min="1" max="5" step="1" oninput="calcPricing()" />
+            </div>
+            <div class="pc-derived">
+              <div class="pc-derived-row"><span class="pc-derived-label">Proj. annual burn</span><span class="pc-derived-val" id="pc-A-burn">—</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Overage exposure</span><span class="pc-derived-val good">N/A — Unlimited ♾️</span></div>
+              <div class="pc-derived-row"><span class="pc-derived-label">Effective $/yr</span><span class="pc-derived-val good" id="pc-A-effcost">—</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /contract-cols -->
+
+      <!-- RECOMMENDATION -->
+      <div class="pc-recommendation rec-none" id="pc-recommendation">
+        Enter contract values above to see a recommendation.
+      </div>
+
+      <!-- CHARTS -->
+      <div class="pc-chart-grid">
+        <div class="pc-chart-wrap">
+          <div class="pc-chart-title">Cost Curves — Annual $ Cost vs. Credit Consumption Volume</div>
+          <div style="position:relative;width:100%;height:300px;"><canvas id="pcBreakevenChart"></canvas></div>
+          <div style="font-size:.68rem;color:#9CA3AF;margin-top:8px;">Dashed vertical line = projected annual consumption from your volume inputs. AELA line is flat (fixed cost). Overage shown as additional cost above entitlement cap.</div>
+        </div>
+        <div class="pc-chart-wrap">
+          <div class="pc-chart-title">Cost Comparison at Projected Volume</div>
+          <div style="position:relative;width:100%;height:300px;"><canvas id="pcBarChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- SAVINGS TABLE -->
+      <div style="margin-top:20px;">
+        <div style="font-size:.8rem;font-weight:700;color:#1B2A4A;margin-bottom:10px;">Savings vs. Do-Nothing (Legacy baseline)</div>
+        <table style="width:100%;border-collapse:collapse;font-size:.8rem;" id="pc-savings-table">
+          <thead>
+            <tr style="background:#F8FAFC;">
+              <th style="text-align:left;padding:8px 12px;border-bottom:2px solid #E5E7EB;color:#374151;">Contract Option</th>
+              <th style="text-align:right;padding:8px 12px;border-bottom:2px solid #E5E7EB;color:#374151;">Annual Cost</th>
+              <th style="text-align:right;padding:8px 12px;border-bottom:2px solid #E5E7EB;color:#374151;">vs. Legacy ($)</th>
+              <th style="text-align:right;padding:8px 12px;border-bottom:2px solid #E5E7EB;color:#374151;">Overage Risk</th>
+              <th style="text-align:right;padding:8px 12px;border-bottom:2px solid #E5E7EB;color:#374151;">$/100K credits</th>
+              <th style="text-align:left;padding:8px 12px;border-bottom:2px solid #E5E7EB;color:#374151;">Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="pc-savings-tbody"></tbody>
+        </table>
+      </div>
+
+    </div><!-- /pricing-body -->
+  </div>
+</div>
+
+<!-- SUMMARY SECTION -->
+<div class="summary-section">
+  <button class="summary-trigger" id="summary-trigger" onclick="generateSummary()">
+    ✦ Generate Summary Report
+  </button>
+  <div class="summary-panel" id="summary-panel">
+    <div class="sum-actions">
+      <button class="print-btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+      <button class="import-btn import-btn-secondary" onclick="document.getElementById('summary-panel').classList.remove('open')">Close</button>
+    </div>
+
+    <!-- Key Finding -->
+    <div class="key-finding" id="sum-key-finding"></div>
+
+    <!-- Narrative -->
+    <div class="sum-card" style="margin-bottom:20px;">
+      <div class="sum-card-header neutral">Executive Summary</div>
+      <div class="sum-card-body"><div class="narrative" id="sum-narrative"></div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="sum-chart-grid">
+      <div class="sum-chart-wrap">
+        <div class="sum-chart-title">Monthly Credits by Service — Legacy vs. Flex (Scenario A)</div>
+        <div style="position:relative;width:100%;height:260px;"><canvas id="sumCatChart"></canvas></div>
+      </div>
+      <div class="sum-chart-wrap">
+        <div class="sum-chart-title">Total Monthly Credits: All Scenarios</div>
+        <div style="position:relative;width:100%;height:260px;"><canvas id="sumTotalChart"></canvas></div>
+      </div>
+      <div class="sum-chart-wrap">
+        <div class="sum-chart-title">Annual Cost Comparison (Scenario A)</div>
+        <div style="position:relative;width:100%;height:260px;"><canvas id="sumAnnualChart"></canvas></div>
+      </div>
+      <div class="sum-chart-wrap">
+        <div class="sum-chart-title">Credit Savings / Overage vs. Legacy — Monthly</div>
+        <div style="position:relative;width:100%;height:260px;"><canvas id="sumDeltaChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Pros / Cons -->
+    <div class="sum-grid">
+      <div class="sum-card">
+        <div class="sum-card-header legacy">Legacy Rate Card</div>
+        <div class="sum-card-body" id="sum-legacy-pros"></div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-card-header flex">Flex Credits</div>
+        <div class="sum-card-body" id="sum-flex-pros"></div>
+      </div>
+    </div>
+
+    <!-- Service-level table -->
+    <div class="sum-card">
+      <div class="sum-card-header neutral">Service-Level Breakdown (Scenario A, Monthly)</div>
+      <div id="sum-table-guide"></div>
+      <div class="sum-card-body" style="overflow-x:auto;">
+        <table id="sum-table" style="width:100%;border-collapse:collapse;font-size:.78rem;">
+          <thead>
+            <tr style="background:#F8FAFC;">
+              <th style="text-align:left;padding:7px 10px;border-bottom:2px solid #E5E7EB;color:#374151;">Service</th>
+              <th style="text-align:right;padding:7px 10px;border-bottom:2px solid #E5E7EB;color:#4338CA;">Legacy Credits</th>
+              <th style="text-align:right;padding:7px 10px;border-bottom:2px solid #E5E7EB;color:#059669;">Flex Credits</th>
+              <th style="text-align:right;padding:7px 10px;border-bottom:2px solid #E5E7EB;color:#374151;">Δ (Flex−Legacy)</th>
+              <th style="text-align:right;padding:7px 10px;border-bottom:2px solid #E5E7EB;color:#374151;">Δ %</th>
+            </tr>
+          </thead>
+          <tbody id="sum-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── SHARED RESULT CACHE (written by calc, read by forecast/pricing) ──
+  let _cachedLshared = 0, _cachedFshared = 0;
+
+  // ── SECURITY HELPERS ─────────────────────────────────────────
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── DEBOUNCE ──────────────────────────────────────────────────
+  let _calcTimer;
+  function debouncedCalc() { clearTimeout(_calcTimer); _calcTimer = setTimeout(calc, 120); }
+
+  let _pasteTimer;
+  function debouncedParsePaste() { clearTimeout(_pasteTimer); _pasteTimer = setTimeout(parsePaste, 200); }
+
+  // D360 tiered rates: [base, t2, t3, t4]
+  const D360 = {
+    pipeline: [3500,  2800,  1400,   700],
+    prep:     [40,    32,    16,     8],
+    unstr:    [150,   120,   60,     30],
+    intel:    [600,   480,   240,    120],
+    fed:      [60,    48,    24,     12],
+    unif:     [75000, 60000, 30000,  15000],
+    qry:      [3,     2.4,   1.2,    0.6],
+    seg:      [50,    40,    20,     10],
+    act:      [60,    48,    24,     12],
+    rt:       [250000,200000,100000, 50000],
+    code:     [40,    32,    16,     8],
+  };
+  const TIERS = [300000, 1500000, 125000000];
+
+  function tieredCredits(vol, rates) {
+    if (vol <= 0) return { credits: 0, tier: 0 };
+    let remaining = vol, total = 0, creditsFloor = 0, highestTier = 0;
+    for (let i = 0; i < rates.length; i++) {
+      const rate = rates[i];
+      const creditCeil = i < TIERS.length ? TIERS[i] : Infinity;
+      const creditsAvail = creditCeil - creditsFloor;
+      const volCap = creditsAvail / rate;
+      if (remaining <= volCap) { total += remaining * rate; highestTier = i; remaining = 0; break; }
+      total += volCap * rate; remaining -= volCap; creditsFloor = creditCeil; highestTier = i + 1;
+    }
+    if (remaining > 0) total += remaining * rates[rates.length - 1];
+    return { credits: total, tier: highestTier };
+  }
+
+  function tierBadge(tier) {
+    if (tier === undefined || tier === null) return '';
+    const labels  = ['Base','T2','T3','T4'];
+    const classes = ['tier-base','tier-2','tier-3','tier-4'];
+    const descs   = [
+      'Base tier — up to 300K credits at the full rate this month.',
+      'Tier 2 — 300K–1.5M credits at a reduced rate (~80% of Base).',
+      'Tier 3 — 1.5M–125M credits at ~50% of the Base rate.',
+      'Tier 4 — over 125M credits at ~20% of the Base rate.',
+    ];
+    const tipContent =
+      '<strong>Flex Credits volume tiers</strong> reset on the 1st of each calendar month, per usage type.<br>' +
+      'Base ≤300K &nbsp;·&nbsp; T2 300K–1.5M &nbsp;·&nbsp; T3 1.5M–125M &nbsp;·&nbsp; T4 &gt;125M credits<br>' +
+      '<em>Higher tiers = lower rate per unit. Sandbox uses flat rates (no tiers).</em><br><br>' +
+      `This service reached: <strong>${descs[Math.min(tier,3)]}</strong>`;
+    const t = Math.min(tier, 3);
+    return `<span class="tier-tip"><span class="tier-badge ${classes[t]}">${labels[t]}</span><div class="tip-box">${tipContent}</div></span>`;
+  }
+
+  function fmt(n) {
+    if (n === 0) return '0';
+    if (n >= 1_000_000) return (n / 1_000_000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return n.toLocaleString(undefined, {maximumFractionDigits: 1});
+  }
+
+  function fmtDelta(n) {
+    if (n === 0) return '0 (same)';
+    const sign = n > 0 ? '+' : '';
+    return sign + fmt(n);
+  }
+
+  function v(id) { const el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; }
+
+  function setVal(id, val, cls) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = fmt(val);
+    el.className = 'credit-val' + (val === 0 ? ' zero' : '') + (cls ? ' ' + cls : '');
+  }
+
+  // Chart instances
+  let catChart, totalChart, pcBreakevenChart, pcBarChart, fcBurnChart, fcDaysChart;
+
+  function initCharts() {
+    const catCtx = document.getElementById('catChart').getContext('2d');
+    catChart = new Chart(catCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Pipeline', 'Prep', 'Unstructured', 'Intelligent', 'Fed/Sharing', 'Unification', 'Queries', 'Segmentation', 'Activation Batch', 'Activation Stream', 'Real-Time', 'Compute'],
+        datasets: [
+          { label: 'Legacy', data: [], backgroundColor: 'rgba(67,56,202,0.7)', borderRadius: 4 },
+          { label: 'Flex',   data: [], backgroundColor: 'rgba(5,150,105,0.7)',  borderRadius: 4 },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } },
+        scales: {
+          x: { ticks: { font: { size: 9 }, maxRotation: 45 } },
+          y: { ticks: { font: { size: 9 }, callback: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(0)+'K' : v } }
+        }
+      }
+    });
+
+    const totCtx = document.getElementById('totalChart').getContext('2d');
+    totalChart = new Chart(totCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Legacy A', 'Legacy B', 'Flex A', 'Flex B'],
+        datasets: [{ data: [], backgroundColor: ['rgba(67,56,202,0.8)','rgba(67,56,202,0.45)','rgba(5,150,105,0.8)','rgba(5,150,105,0.45)'], borderRadius: 4 }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { ticks: { font: { size: 9 }, callback: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(0)+'K' : v } }
+        }
+      }
+    });
+
+    // Pricing charts — initialised here, updated in-place by buildPricingCharts()
+    const pcLineCtx = document.getElementById('pcBreakevenChart').getContext('2d');
+    pcBreakevenChart = new Chart(pcLineCtx, {
+      type: 'line',
+      data: { labels: [], datasets: [
+        { label: 'Legacy',        data: [], borderColor: '#4338CA', backgroundColor: 'transparent', borderWidth: 2, pointRadius: 0, tension: 0 },
+        { label: 'Standard Flex', data: [], borderColor: '#059669', backgroundColor: 'transparent', borderWidth: 2, pointRadius: 0, tension: 0 },
+        { label: 'AELA (fixed)',  data: [], borderColor: '#065F46', backgroundColor: 'transparent', borderWidth: 2, borderDash: [6,3], pointRadius: 0, tension: 0 },
+      ]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } },
+        scales: {
+          x: { ticks: { font: { size: 8 }, maxTicksLimit: 10 } },
+          y: { ticks: { font: { size: 9 }, callback: n => '$' + (n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n) } }
+        }
+      }
+    });
+
+    const pcBarCtx = document.getElementById('pcBarChart').getContext('2d');
+    pcBarChart = new Chart(pcBarCtx, {
+      type: 'bar',
+      data: { labels: ['Legacy', 'Std Flex', 'AELA'], datasets: [{
+        data: [null, null, null],
+        backgroundColor: ['rgba(67,56,202,0.8)','rgba(5,150,105,0.8)','rgba(6,95,70,0.85)'],
+        borderRadius: 5
+      }]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { ticks: { font: { size: 9 }, callback: n => '$' + (n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n) } } }
+      }
+    });
+
+    // Forecast charts — initialised here, updated in-place by buildForecastCharts()
+    const fcBurnCtx = document.getElementById('fcBurnChart').getContext('2d');
+    fcBurnChart = new Chart(fcBurnCtx, {
+      type: 'bar',
+      data: { labels: [], datasets: [{ data: [], backgroundColor: 'rgba(67,56,202,0.75)', borderRadius: 3 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { x: { ticks: { font: { size: 8 }, maxRotation: 30 } }, y: { ticks: { font: { size: 9 }, callback: n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(0)+'K' : n } } } }
+    });
+
+    const fcDaysCtx = document.getElementById('fcDaysChart').getContext('2d');
+    fcDaysChart = new Chart(fcDaysCtx, {
+      type: 'bar',
+      data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 3 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `Days until run-out: ${ctx.raw >= 3000 ? 'Never' : ctx.raw}` } } },
+        scales: { x: { ticks: { font: { size: 8 }, maxRotation: 30 } }, y: { ticks: { font: { size: 9 }, callback: n => n >= 1000 ? (n/1000).toFixed(0)+'K' : n } } } }
+    });
+  }
+
+  function calc() {
+    const puFreqA = parseFloat(document.getElementById('pu-freq-a').value) || 30.4;
+    const puFreqB = parseFloat(document.getElementById('pu-freq-b').value) || 4.3;
+    document.getElementById('pu-mo-a').textContent = puFreqA % 1 === 0 ? puFreqA : puFreqA.toFixed(1);
+    document.getElementById('pu-mo-b').textContent = puFreqB % 1 === 0 ? puFreqB : puFreqB.toFixed(1);
+
+    // LEGACY flat rates
+    const L = {
+      pipeline: v('v-pipeline') * 2000,
+      prep:     v('v-prep')     * 400,
+      unstr:    v('v-unstr')    * 60,
+      intel:    v('v-intel')    * 750,
+      fed:      v('v-fed')      * 70,
+      unifA:    v('v-unif')     * 100000 * puFreqA,
+      unifB:    v('v-unif')     * 100000 * puFreqB,
+      qry:      v('v-qry')      * 2,
+      seg:      v('v-seg')      * 20,
+      act:      v('v-act')       * 10,
+      actStream:v('v-act-stream')* 1500,   // Streaming Activation — same rate Legacy & Flex
+      rt:       v('v-rt')        * 70000,
+      code:     v('v-code')     * 40,
+    };
+
+    // Data Pipeline type: batch ingestion from external source is free on Flex; streaming is metered
+    const pipelineType = document.getElementById('pipeline-type').value;
+    const pipelineFree = pipelineType === 'batch';
+    const plFreeEl = document.getElementById('pipeline-type-note-free');
+    const plMeteredEl = document.getElementById('pipeline-type-note-metered');
+    if (plFreeEl) plFreeEl.style.display = pipelineFree ? '' : 'none';
+    if (plMeteredEl) plMeteredEl.style.display = pipelineFree ? 'none' : '';
+
+    // Zero-Copy scenario: free on Flex for same-cloud/same-region IN or Snowflake OUT
+    const fedScenario = document.getElementById('fed-scenario').value;
+    const fedFree = fedScenario === 'free-in' || fedScenario === 'free-out';
+    const fedNoteElFree = document.getElementById('fed-scenario-note-free');
+    const fedNoteElMetered = document.getElementById('fed-scenario-note-metered');
+    if (fedNoteElFree) fedNoteElFree.style.display = fedFree ? '' : 'none';
+    if (fedNoteElMetered) fedNoteElMetered.style.display = fedFree ? 'none' : '';
+
+    // FLEX tiered rates
+    const Fraw = {};
+    const keys = ['pipeline','prep','unstr','intel','fed','qry','seg','act','rt','code'];
+    // Streaming Activation: flat @1,500/1M both models — no tier
+    const actStreamCredits = v('v-act-stream') * 1500;
+    for (const k of keys) {
+      // Batch pipeline from external source is free on Flex
+      if (k === 'pipeline' && pipelineFree) {
+        Fraw[k] = { credits: 0, tier: 0 };
+      // Zero-Copy free scenarios produce 0 credits regardless of volume
+      } else if (k === 'fed' && fedFree) {
+        Fraw[k] = { credits: 0, tier: 0 };
+      } else {
+        Fraw[k] = tieredCredits(v('v-' + k), D360[k]);
+      }
+    }
+    const unifVolA = v('v-unif') * puFreqA;
+    const unifVolB = v('v-unif') * puFreqB;
+    const FunifA = tieredCredits(unifVolA, D360.unif);
+    const FunifB = tieredCredits(unifVolB, D360.unif);
+
+    // Flex-only
+    const F_af      = v('v-af')      * 20;
+    const F_llmStd  = v('v-llm-std') * 4;
+    const F_llmAdv  = v('v-llm-adv') * 16;
+    const F_stt     = v('v-stt')     * 150;
+    const flexOnly  = F_af + F_llmStd + F_llmAdv + F_stt;
+
+    // Update row displays
+    const rowMap = { pipeline: 'pipeline', prep: 'prep', unstr: 'unstr', intel: 'intel', fed: 'fed', qry: 'qry', seg: 'seg', act: 'act', rt: 'rt', code: 'code' };
+    for (const [k, fk] of Object.entries(rowMap)) {
+      setVal('cr-L-' + k, L[k] || 0, 'legacy-val');
+      setVal('cr-F-' + k, Fraw[fk] ? Fraw[fk].credits : 0, 'flex-val');
+      const rn = document.getElementById('rn-F-' + k);
+      if (rn) {
+        const isFreeRow = (k === 'pipeline' && pipelineFree) || (k === 'fed' && fedFree);
+        if (isFreeRow && v('v-' + k) > 0) {
+          rn.textContent = 'Free ✅';
+          rn.style.color = '#059669';
+          rn.style.fontWeight = '700';
+        } else {
+          rn.style.color = '';
+          rn.style.fontWeight = '';
+          rn.innerHTML = (v('v-' + k) > 0 && Fraw[fk]) ? tierBadge(Fraw[fk].tier) : 'tiered';
+        }
+      }
+    }
+    setVal('cr-L-unif-a', L.unifA, 'legacy-val');
+    setVal('cr-L-unif-b', L.unifB, 'legacy-val');
+    setVal('cr-F-unif-a', FunifA.credits, 'flex-val');
+    setVal('cr-F-unif-b', FunifB.credits, 'flex-val');
+    document.getElementById('tier-unif-a').innerHTML = v('v-unif') > 0 ? tierBadge(FunifA.tier) : '';
+    document.getElementById('tier-unif-b').innerHTML = v('v-unif') > 0 ? tierBadge(FunifB.tier) : '';
+
+    setVal('cr-F-af',      F_af,     'flex-val');
+    setVal('cr-F-llm-std', F_llmStd, 'flex-val');
+    setVal('cr-F-llm-adv', F_llmAdv, 'flex-val');
+    setVal('cr-F-stt',     F_stt,    'flex-val');
+
+    // Streaming Activation — flat rate, same for Legacy & Flex, include in both totals
+    setVal('cr-L-act-stream', L.actStream, 'legacy-val');
+    setVal('cr-F-act-stream', actStreamCredits, 'flex-val');
+
+    // Cache shared totals for getMonthlyBurn() so forecast doesn't redo all tiers
+    // Include Streaming Activation in shared cache (flat rate, not tiered)
+    const sharedKeys = ['pipeline','prep','unstr','intel','fed','qry','seg','act','rt','code'];
+    _cachedLshared = sharedKeys.reduce((s, k) => s + (L[k] || 0), 0) + L.actStream;
+    _cachedFshared = sharedKeys.reduce((s, k) => s + (Fraw[k] ? Fraw[k].credits : 0), 0) + actStreamCredits;
+
+    const LbaseA = _cachedLshared + L.unifA;
+    const LbaseB = _cachedLshared + L.unifB;
+    const FbaseA = _cachedFshared + FunifA.credits;
+    const FbaseB = _cachedFshared + FunifB.credits;
+    const FtotA  = FbaseA + flexOnly;
+    const FtotB  = FbaseB + flexOnly;
+
+    document.getElementById('tot-L-a').textContent = fmt(LbaseA);
+    document.getElementById('tot-L-b').textContent = fmt(LbaseB);
+    document.getElementById('tot-F-a').textContent = fmt(FtotA);
+    document.getElementById('tot-F-b').textContent = fmt(FtotB);
+    document.getElementById('tot-L-a-yr').textContent = fmt(LbaseA * 12);
+    document.getElementById('tot-L-b-yr').textContent = fmt(LbaseB * 12);
+    document.getElementById('tot-F-a-yr').textContent = fmt(FtotA * 12);
+    document.getElementById('tot-F-b-yr').textContent = fmt(FtotB * 12);
+
+    // Deltas (Flex - Legacy; negative = Flex is cheaper)
+    const dA = FtotA - LbaseA;
+    const dB = FtotB - LbaseB;
+    const setDelta = (id, val) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = fmtDelta(val);
+      el.className = 'delta-val ' + (val === 0 ? '' : val < 0 ? 'saving' : 'costing');
+    };
+    setDelta('delta-mo-a', dA);
+    setDelta('delta-yr-a', dA * 12);
+    setDelta('delta-mo-b', dB);
+    setDelta('delta-yr-b', dB * 12);
+
+    // Verdict card
+    const vc = document.getElementById('verdict-card');
+    const vv = document.getElementById('verdict-val');
+    const vs = document.getElementById('verdict-sub');
+    if (LbaseA === 0 && FtotA === 0) {
+      vc.className = 'verdict-card tied';
+      vv.textContent = '—';
+      vs.textContent = 'Enter volumes to compare';
+    } else if (dA < 0) {
+      vc.className = 'verdict-card flex-wins';
+      vv.textContent = fmt(Math.abs(dA)) + ' fewer';
+      vs.textContent = 'Flex Credits cheaper (Scenario A)';
+    } else if (dA > 0) {
+      vc.className = 'verdict-card legacy-wins';
+      vv.textContent = fmt(dA) + ' more';
+      vs.textContent = 'Flex Credits costs more (Scenario A)';
+    } else {
+      vc.className = 'verdict-card tied';
+      vv.textContent = 'Equal';
+      vs.textContent = 'Same credit cost at this volume';
+    }
+
+    // Update charts
+    const legacyData = [L.pipeline, L.prep, L.unstr, L.intel, L.fed, L.unifA, L.qry, L.seg, L.act, L.actStream, L.rt, L.code];
+    const flexData   = [Fraw.pipeline.credits, Fraw.prep.credits, Fraw.unstr.credits, Fraw.intel.credits, Fraw.fed.credits, FunifA.credits, Fraw.qry.credits, Fraw.seg.credits, Fraw.act.credits, actStreamCredits, Fraw.rt.credits, Fraw.code.credits];
+
+    catChart.data.datasets[0].data = legacyData;
+    catChart.data.datasets[1].data = flexData;
+    catChart.update('none');
+
+    totalChart.data.datasets[0].data = [LbaseA, LbaseB, FtotA, FtotB];
+    totalChart.update('none');
+  }
+
+  function resetAll() {
+    document.querySelectorAll('input[type=number]').forEach(el => { el.value = ''; });
+    // Restore AELA defaults and term defaults that were wiped by the blanket reset
+    document.getElementById('pc-A-acv').value  = 1050000;
+    document.getElementById('pc-L-term').value = 1;
+    document.getElementById('pc-F-term').value    = 2;
+    document.getElementById('pc-A-term').value    = 2;
+    document.getElementById('pu-freq-a').value    = 30.4;
+    document.getElementById('pu-freq-b').value    = 4.3;
+    document.getElementById('fed-scenario').value = 'metered';
+    document.getElementById('pipeline-type').value = 'batch';
+    ['fc-today','fc-end','imp-date-start','imp-date-end','imp-unif-runs'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.getElementById('scale-note').textContent = 'Enter dates to see scaling factor';
+    calc();
+  }
+
+  initCharts();
+  calc();
+
+  // ── IMPORT LOGIC ──────────────────────────────────────────────
+
+  function toggleImport() {
+    const hdr = document.getElementById('import-toggle');
+    const body = document.getElementById('import-body');
+    hdr.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+
+  function getScaleFactor() {
+    const s = document.getElementById('imp-date-start').value;
+    const e = document.getElementById('imp-date-end').value;
+    if (!s || !e) return 1;
+    const days = (new Date(e) - new Date(s)) / 86400000 + 1;
+    if (days <= 0) return 1;
+    const factor = 30.44 / days;
+    document.getElementById('scale-note').textContent =
+      `${days} days → ×${factor.toFixed(2)} to monthly`;
+    return factor;
+  }
+
+  document.getElementById('imp-date-start').addEventListener('change', () => { parsePaste(); previewImport(); });
+  document.getElementById('imp-date-end').addEventListener('change',   () => { parsePaste(); previewImport(); });
+
+  // Fuzzy service name → import field id
+  // Digital Wallet export format: Name | Volume (in calculator units) | Rate | Total Credits
+  // Column 1 (parts[1]) is always the volume in the calculator's native units — use that for all services.
+  const SERVICE_MAP = [
+    { keys: ['external data pipeline','streaming pipeline','data pipeline','batch data pipeline'], id: 'imp-pipeline' },
+    { keys: ['prep','transform','data transform','batch data transform'],                         id: 'imp-prep'     },
+    { keys: ['unstructured'],                                                                     id: 'imp-unstr'    },
+    { keys: ['intelligent'],                                                                      id: 'imp-intel'    },
+    { keys: ['federation','sharing','zero-copy','zero copy'],                                     id: 'imp-fed'      },
+    { keys: ['unification','profile unification','batch profile unification'],                    id: 'imp-unif'     },
+    { keys: ['quer','data quer'],                                                                 id: 'imp-qry'      },
+    { keys: ['segment','data segment'],                                                           id: 'imp-seg'      },
+    { keys: ['streaming activation','streaming action'],                                          id: 'imp-act-stream'},
+    { keys: ['activation','batch activation'],                                                    id: 'imp-act'      },
+    { keys: ['real-time','realtime','real time','sub-second'],                                    id: 'imp-rt'       },
+    { keys: ['code extension','compute'],                                                         id: 'imp-code'     },
+  ];
+
+  function parsePaste() {
+    const text = document.getElementById('imp-paste').value.trim();
+    if (!text) return;
+    const scale = getScaleFactor();
+    const lines = text.split('\n').filter(l => l.trim());
+    // Unification run count — Digital Wallet reports total rows across all runs; divide to get rows-per-run
+    const unifRuns = Math.max(1, parseFloat(document.getElementById('imp-unif-runs').value) || 1);
+
+    let matched = 0;
+    // Clear import fields first
+    SERVICE_MAP.forEach(e => { const el = document.getElementById(e.id); if (el) el.value = ''; });
+    for (const line of lines) {
+      // Split on tab; fall back to 2+ spaces (never split on comma — thousands separator)
+      const raw = line.includes('\t') ? line.split('\t') : line.split(/  +/);
+      const parts = raw.map(p => p.trim()).filter(p => p.length > 0);
+      if (parts.length < 2) continue;
+      const name = parts[0];
+      const entry = SERVICE_MAP.find(e => e.keys.some(k => name.toLowerCase().includes(k)));
+      if (!entry) continue;
+      // Column 1 is always the volume in calculator-native units (1M rows, MB, etc.)
+      const numStr = parts[1].replace(/,/g, '').replace(/[–—]/g, '-');
+      if (numStr === '-' || numStr === '') continue;
+      const num = parseFloat(numStr);
+      if (isNaN(num) || num <= 0) continue;
+      // Unification: total rows ÷ run count = rows per run (fixed, no date-range scaling)
+      // All other services: scale from actuals period to monthly average
+      const val = (entry.id === 'imp-unif')
+        ? (num / unifRuns)           // rows-per-run is period-independent
+        : (num * scale);             // extrapolate other services to monthly
+      document.getElementById(entry.id).value = val.toFixed(4);
+      matched++;
+    }
+    setImportMsg(matched > 0 ? `ok:Matched ${matched} service${matched > 1 ? 's' : ''} — click Apply` : 'err:No recognizable service names found');
+  }
+
+  function previewImport() {
+    const scale = getScaleFactor();
+    // If manual fields are filled, just show ready message
+    const any = SERVICE_MAP.some(e => parseFloat(document.getElementById(e.id).value) > 0);
+    if (any) setImportMsg('ok:Ready — click Apply to load into calculator');
+  }
+
+  function applyImport() {
+    // Flush any pending debounced parse only if there's paste content
+    clearTimeout(_pasteTimer);
+    const pasteText = (document.getElementById('imp-paste').value || '').trim();
+    if (pasteText) parsePaste();
+    const map = [
+      ['imp-pipeline', 'v-pipeline'],
+      ['imp-prep',     'v-prep'],
+      ['imp-unstr',    'v-unstr'],
+      ['imp-intel',    'v-intel'],
+      ['imp-fed',      'v-fed'],
+      ['imp-unif',     'v-unif'],
+      ['imp-qry',      'v-qry'],
+      ['imp-seg',      'v-seg'],
+      ['imp-act',        'v-act'],
+      ['imp-act-stream', 'v-act-stream'],
+      ['imp-rt',         'v-rt'],
+      ['imp-code',     'v-code'],
+    ];
+    let applied = 0;
+    for (const [src, dst] of map) {
+      const val = parseFloat(document.getElementById(src).value);
+      if (!isNaN(val) && val > 0) {
+        document.getElementById(dst).value = val.toFixed(4);
+        applied++;
+      }
+    }
+
+    // Add incremental use case volumes on top
+    const ucRows = document.querySelectorAll('.uc-data-row');
+    let ucApplied = 0;
+    ucRows.forEach(row => {
+      const UC_MAP = [
+        { id: 'uc-pipeline', dst: 'v-pipeline' }, { id: 'uc-prep',     dst: 'v-prep'     },
+        { id: 'uc-unstr',    dst: 'v-unstr'    }, { id: 'uc-intel',   dst: 'v-intel'    },
+        { id: 'uc-fed',      dst: 'v-fed'      }, { id: 'uc-unif',    dst: 'v-unif'     },
+        { id: 'uc-qry',      dst: 'v-qry'      }, { id: 'uc-seg',     dst: 'v-seg'      },
+        { id: 'uc-act',        dst: 'v-act'        }, { id: 'uc-act-stream', dst: 'v-act-stream' },
+        { id: 'uc-rt',         dst: 'v-rt'         },
+        { id: 'uc-code',     dst: 'v-code'     },
+        { id: 'uc-af',       dst: 'v-af'       }, { id: 'uc-llm-std', dst: 'v-llm-std'  },
+        { id: 'uc-llm-adv',  dst: 'v-llm-adv'  }, { id: 'uc-stt',     dst: 'v-stt'      },
+      ];
+      UC_MAP.forEach(({ id, dst }) => {
+        const srcEl = row.querySelector('[data-field="' + id + '"]');
+        const dstEl = document.getElementById(dst);
+        if (!srcEl || !dstEl) return;
+        const add = parseFloat(srcEl.value) || 0;
+        if (add <= 0) return;
+        const existing = parseFloat(dstEl.value) || 0;
+        dstEl.value = (existing + add).toFixed(4);
+        ucApplied++;
+      });
+    });
+
+    calc();
+    const msg = applied > 0 || ucApplied > 0
+      ? `ok:Applied ${applied} actuals + ${ucApplied} incremental field${ucApplied !== 1 ? 's' : ''}`
+      : 'err:No values to apply';
+    setImportMsg(msg);
+  }
+
+  function clearImport() {
+    document.getElementById('imp-paste').value = '';
+    SERVICE_MAP.forEach(e => { const el = document.getElementById(e.id); if (el) el.value = ''; });
+    document.getElementById('imp-date-start').value = '';
+    document.getElementById('imp-date-end').value = '';
+    document.getElementById('imp-unif-runs').value = '';
+    document.getElementById('scale-note').textContent = 'Enter dates to see scaling factor';
+    document.getElementById('uc-rows').innerHTML = '';
+    document.getElementById('incr-summary').className = 'incr-summary';
+    document.getElementById('incr-summary').textContent = '';
+    _ucCounter = 0;
+    setImportMsg('');
+  }
+
+  // ── INCREMENTAL USE CASES ─────────────────────────────────────
+
+  let _ucCounter = 0;
+
+  const UC_FIELDS = [
+    // Data 360 services
+    { id: 'uc-pipeline', label: 'Data Pipeline',        unit: '1M rows/mo',   dst: 'v-pipeline', flexOnly: false },
+    { id: 'uc-prep',     label: 'Prep / Transforms',    unit: '1M rows/mo',   dst: 'v-prep',     flexOnly: false },
+    { id: 'uc-unstr',    label: 'Unstructured',          unit: 'MB/mo',        dst: 'v-unstr',    flexOnly: false },
+    { id: 'uc-intel',    label: 'Intelligent Proc',      unit: 'MB/mo',        dst: 'v-intel',    flexOnly: false },
+    { id: 'uc-fed',      label: 'Federation / Sharing',  unit: '1M rows/mo',   dst: 'v-fed',      flexOnly: false },
+    { id: 'uc-unif',     label: 'Unification',           unit: '1M rows/run',  dst: 'v-unif',     flexOnly: false },
+    { id: 'uc-qry',      label: 'Queries',               unit: '1M rows/mo',   dst: 'v-qry',      flexOnly: false },
+    { id: 'uc-seg',      label: 'Segmentation',          unit: '1M rows/mo',   dst: 'v-seg',      flexOnly: false },
+    { id: 'uc-act',        label: 'Activation (Batch)',     unit: '1M rows/mo',   dst: 'v-act',        flexOnly: false },
+    { id: 'uc-act-stream', label: 'Activation (Streaming)', unit: '1M rows/mo',   dst: 'v-act-stream', flexOnly: false },
+    { id: 'uc-rt',       label: 'Real-Time Events',      unit: '1M events/mo', dst: 'v-rt',       flexOnly: false },
+    { id: 'uc-code',     label: 'Code Extension',        unit: 'compute units',dst: 'v-code',     flexOnly: false },
+    // Flex-only
+    { id: 'uc-af',       label: 'Agentforce Actions',   unit: 'actions/mo',   dst: 'v-af',       flexOnly: true  },
+    { id: 'uc-llm-std',  label: 'Standard Prompts',     unit: 'prompts/mo',   dst: 'v-llm-std',  flexOnly: true  },
+    { id: 'uc-llm-adv',  label: 'Advanced Prompts',     unit: 'prompts/mo',   dst: 'v-llm-adv',  flexOnly: true  },
+    { id: 'uc-stt',      label: 'Speech to Text',       unit: 'hours/mo',     dst: 'v-stt',      flexOnly: true  },
+  ];
+
+  function addUseCase() {
+    _ucCounter++;
+    const idx = _ucCounter;
+    const container = document.getElementById('uc-rows');
+    const div = document.createElement('div');
+    div.className = 'incr-uc-row uc-data-row';
+    div.id = 'uc-row-' + idx;
+
+    // Name + description row
+    let html = `<div class="uc-name">
+      <input type="text" placeholder="Use case name (e.g. Care Management AI)" style="border:none;background:transparent;font-size:.78rem;font-weight:700;color:#065F46;width:60%;outline:none;" />
+      <button onclick="removeUseCase(${idx})" style="float:right;background:none;border:none;color:#9CA3AF;font-size:.8rem;cursor:pointer;padding:0 4px;" title="Remove">✕</button>
+    </div>`;
+
+    // Data 360 fields
+    html += '<div style="font-size:.67rem;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;margin:6px 0 4px;">Data 360 — Additional Monthly Volume</div>';
+    html += '<div class="incr-grid">';
+    UC_FIELDS.filter(f => !f.flexOnly).forEach(f => {
+      html += `<div class="incr-field">
+        <label>${escHtml(f.label)}</label>
+        <input type="number" data-field="${f.id}" min="0" step="0.1" placeholder="0" oninput="previewIncrementalSummary()" />
+        <div class="incr-unit">${escHtml(f.unit)}</div>
+      </div>`;
+    });
+    html += '</div>';
+
+    // Flex-only fields
+    html += '<div style="font-size:.67rem;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:.05em;margin:8px 0 4px;">Flex-Only Services (Agentforce, LLM, Speech)</div>';
+    html += '<div class="incr-grid">';
+    UC_FIELDS.filter(f => f.flexOnly).forEach(f => {
+      html += `<div class="incr-field">
+        <label>${escHtml(f.label)}</label>
+        <input type="number" data-field="${f.id}" min="0" step="1" placeholder="0" oninput="previewIncrementalSummary()" />
+        <div class="incr-unit">${escHtml(f.unit)}</div>
+      </div>`;
+    });
+    html += '</div>';
+
+    // Notes + Attachments section
+    html += `<div class="uc-attachments">
+      <div class="uc-attach-label" style="margin-bottom:4px;">📝 Notes</div>
+      <textarea id="uc-notes-${idx}" placeholder="Context, assumptions, source links…" style="width:100%;height:56px;padding:5px 8px;border:1px solid #A7F3D0;border-radius:6px;font-size:.75rem;font-family:inherit;background:#F0FDF4;color:#1B2A4A;resize:vertical;"></textarea>
+      <div class="uc-attach-label" style="margin-top:8px;">
+        📎 Attachments <span style="font-size:.64rem;color:#9CA3AF;font-weight:400;">(click a file to open · PDF, PPTX, DOCX, XLSX, CSV, images)</span>
+        <label class="uc-attach-btn" for="uc-file-input-${idx}">+ Add file</label>
+        <input type="file" id="uc-file-input-${idx}" multiple accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.csv,.png,.jpg,.jpeg,.gif,.webp" style="display:none;" onchange="handleUcFiles(${idx}, this)" />
+      </div>
+      <div class="uc-file-list" id="uc-file-list-${idx}"></div>
+      <div class="ai-bar" id="uc-ai-bar-${idx}" style="display:none;">
+        <button class="ai-analyze-btn" onclick="copyUcPrompt(${idx})">📋 Copy prompt for Claude</button>
+        <span class="ai-status" id="uc-ai-copy-status-${idx}"></span>
+      </div>
+      <div id="uc-paste-area-${idx}" style="display:none;margin-top:8px;">
+        <div style="font-size:.68rem;font-weight:700;color:#7C3AED;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Paste Claude's JSON response here</div>
+        <textarea id="uc-ai-response-${idx}" placeholder='{"seg":120,"qry":45,"act":30, …}' style="width:100%;height:72px;padding:6px 8px;border:1px solid #DDD6FE;border-radius:6px;font-size:.73rem;font-family:monospace;background:#FAF5FF;color:#1B2A4A;resize:vertical;" oninput="applyAiResponse(${idx})"></textarea>
+        <div class="ai-status" id="uc-ai-apply-status-${idx}" style="margin-top:4px;"></div>
+      </div>
+    </div>`;
+
+    div.innerHTML = html;
+    container.appendChild(div);
+    previewIncrementalSummary();
+  }
+
+  function removeUseCase(idx) {
+    const el = document.getElementById('uc-row-' + idx);
+    if (el) el.remove();
+    delete _ucFiles[idx];
+    previewIncrementalSummary();
+  }
+
+  // Per-use-case file registry: { [ucIdx]: [{name, size, type, file: File, objectUrl}] }
+  const _ucFiles = {};
+
+  function fileIcon(type, name) {
+    if (type.includes('pdf'))  return '📄';
+    if (type.includes('sheet') || type.includes('excel') || (name||'').endsWith('.csv') || type.includes('csv')) return '📊';
+    if (type.includes('word') || type.includes('document')) return '📝';
+    if (type.includes('presentation') || type.includes('powerpoint')) return '📑';
+    if (type.startsWith('image/')) return '🖼️';
+    return '📎';
+  }
+
+  function renderUcFiles(idx) {
+    const list = document.getElementById('uc-file-list-' + idx);
+    if (!list) return;
+    list.innerHTML = '';
+    const files = _ucFiles[idx] || [];
+    const aiBar = document.getElementById('uc-ai-bar-' + idx);
+    if (aiBar) aiBar.style.display = files.length > 0 ? 'flex' : 'none';
+    const pasteArea = document.getElementById('uc-paste-area-' + idx);
+    if (pasteArea) pasteArea.style.display = files.length > 0 ? 'block' : 'none';
+    files.forEach((f, fi) => {
+      const chip = document.createElement('div');
+      chip.className = 'uc-file-chip';
+      chip.title = f.name + ' (' + (f.size / 1024).toFixed(1) + ' KB) — click to open';
+      chip.style.cursor = 'pointer';
+
+      chip.addEventListener('click', (e) => {
+        if (e.target.classList.contains('fc-remove')) return;
+        window.open(f.objectUrl, '_blank');
+      });
+
+      const icon = document.createElement('span');
+      icon.className = 'fc-icon';
+      icon.textContent = fileIcon(f.type, f.name);
+
+      const name = document.createElement('span');
+      name.className = 'fc-name';
+      name.textContent = f.name;
+
+      const size = document.createElement('span');
+      size.style.cssText = 'font-size:.62rem;color:#9CA3AF;flex-shrink:0;';
+      size.textContent = (f.size / 1024).toFixed(0) + 'KB';
+
+      const rm = document.createElement('button');
+      rm.className = 'fc-remove';
+      rm.title = 'Remove';
+      rm.textContent = '✕';
+      rm.onclick = (e) => {
+        e.stopPropagation();
+        URL.revokeObjectURL(f.objectUrl);
+        _ucFiles[idx].splice(fi, 1);
+        renderUcFiles(idx);
+      };
+
+      chip.appendChild(icon);
+      chip.appendChild(name);
+      chip.appendChild(size);
+      chip.appendChild(rm);
+      list.appendChild(chip);
+    });
+  }
+
+  function handleUcFiles(idx, input) {
+    if (!_ucFiles[idx]) _ucFiles[idx] = [];
+    const MAX_MB = 50;
+    Array.from(input.files).forEach(file => {
+      if (file.size > MAX_MB * 1024 * 1024) {
+        alert(file.name + ' exceeds the ' + MAX_MB + ' MB limit and was skipped.');
+        return;
+      }
+      if (_ucFiles[idx].some(f => f.name === file.name)) return;
+      const objectUrl = URL.createObjectURL(file);
+      _ucFiles[idx].push({ name: file.name, size: file.size, type: file.type, file, objectUrl });
+    });
+    input.value = '';
+    renderUcFiles(idx);
+  }
+
+  // ── AI PROMPT HELPER (no API key needed) ─────────────────────
+
+  function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => resolve(null);
+      reader.readAsText(file);
+    });
+  }
+
+  const UC_FIELD_MAP = {
+    pipeline: 'uc-pipeline', prep: 'uc-prep', unstr: 'uc-unstr', intel: 'uc-intel',
+    fed: 'uc-fed', unif: 'uc-unif', qry: 'uc-qry', seg: 'uc-seg',
+    act: 'uc-act', act_stream: 'uc-act-stream', rt: 'uc-rt', code: 'uc-code',
+    af: 'uc-af', llm_std: 'uc-llm-std', llm_adv: 'uc-llm-adv', stt: 'uc-stt'
+  };
+
+  async function copyUcPrompt(idx) {
+    const files = _ucFiles[idx] || [];
+    const row = document.getElementById('uc-row-' + idx);
+    const nameInput = row ? row.querySelector('input[type=text]') : null;
+    const ucName = (nameInput && nameInput.value.trim()) || 'this use case';
+    const status = document.getElementById('uc-ai-copy-status-' + idx);
+
+    status.className = 'ai-status loading';
+    status.textContent = 'Building prompt…';
+
+    // Embed text-readable file content directly into the prompt
+    let fileSection = '';
+    for (const f of files) {
+      const isText = f.type.includes('text') || f.type.includes('csv') ||
+                     f.name.endsWith('.csv') || f.name.endsWith('.txt');
+      if (isText) {
+        const content = await readFileAsText(f.file);
+        if (content) {
+          fileSection += `\n\n--- FILE: ${f.name} ---\n${content.slice(0, 30000)}`;
+        }
+      } else {
+        // Binary files (PDF, PPTX, images): user must attach them manually in Claude
+        fileSection += `\n\n--- FILE: ${f.name} (attach this file manually in Claude) ---`;
+      }
+    }
+
+    const prompt =
+`You are helping estimate monthly Salesforce Data Cloud consumption volumes for a use case.
+
+USE CASE: ${ucName}
+FILES ATTACHED: ${files.map(f => f.name).join(', ')}
+${fileSection ? '\n== EMBEDDED FILE CONTENT ==' + fileSection : ''}
+
+== YOUR TASK ==
+Read the attached files and notes. Extract the estimated MONTHLY volumes for each Data Cloud service below.
+Look for: row counts, profile counts, query volumes, activation numbers, segment sizes, event volumes, MB processed.
+If the document describes a future/projected use case, use those projected numbers.
+If a value is not mentioned, use null.
+Convert everything to the units specified — row-based values in MILLIONS of rows, storage in MB.
+
+== OUTPUT FORMAT ==
+Return ONLY this JSON object, no explanation, no markdown:
+{
+  "pipeline": null,
+  "prep": null,
+  "unstr": null,
+  "intel": null,
+  "fed": null,
+  "unif": null,
+  "qry": null,
+  "seg": null,
+  "act": null,
+  "act_stream": null,
+  "rt": null,
+  "code": null,
+  "af": null,
+  "llm_std": null,
+  "llm_adv": null,
+  "stt": null
+}
+
+== FIELD REFERENCE ==
+pipeline   — External Data Pipeline (millions of rows/mo)
+prep       — Data Prep / Transforms (millions of rows/mo)
+unstr      — Unstructured Data Processing (MB/mo)
+intel      — Intelligent Processing (MB/mo)
+fed        — Data Federation / Zero-Copy Sharing (millions of rows/mo)
+unif       — Profile Unification (millions of rows per run, not total)
+qry        — Data Queries (millions of rows/mo)
+seg        — Segmentation rows processed (millions/mo)
+act        — Batch Activation (millions of rows/mo)
+act_stream — Streaming Activation (millions of rows/mo)
+rt         — Real-Time Events / Pipeline (millions of events/mo)
+code       — Code Extension (compute units/mo)
+af         — Agentforce Actions (actions/mo)
+llm_std    — Standard LLM Prompts (prompts/mo)
+llm_adv    — Advanced LLM Prompts (prompts/mo)
+stt        — Speech to Text (hours/mo)`;
+
+    try {
+      await navigator.clipboard.writeText(prompt);
+      status.className = 'ai-status ok';
+      const binaryFiles = files.filter(f => {
+        const isText = f.type.includes('text') || f.type.includes('csv') || f.name.endsWith('.csv') || f.name.endsWith('.txt');
+        return !isText;
+      });
+      status.textContent = binaryFiles.length > 0
+        ? `✓ Copied! Paste into Claude + attach: ${binaryFiles.map(f => f.name).join(', ')}`
+        : '✓ Prompt copied — paste into Claude.ai';
+    } catch (e) {
+      status.className = 'ai-status err';
+      status.textContent = 'Copy failed — try again';
+    }
+  }
+
+  function applyAiResponse(idx) {
+    const textarea = document.getElementById('uc-ai-response-' + idx);
+    const statusEl = document.getElementById('uc-ai-apply-status-' + idx);
+    const row = document.getElementById('uc-row-' + idx);
+    if (!textarea || !row) return;
+
+    const raw = textarea.value.trim();
+    if (!raw) { statusEl.textContent = ''; return; }
+
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      statusEl.className = 'ai-status err';
+      statusEl.textContent = 'No JSON found — paste Claude\'s full response';
+      return;
+    }
+
+    let vals;
+    try { vals = JSON.parse(jsonMatch[0]); }
+    catch (e) {
+      statusEl.className = 'ai-status err';
+      statusEl.textContent = 'Invalid JSON — check for typos';
+      return;
+    }
+
+    let filled = 0;
+    for (const [key, fieldId] of Object.entries(UC_FIELD_MAP)) {
+      const val = vals[key];
+      if (val !== null && val !== undefined && !isNaN(parseFloat(val)) && parseFloat(val) > 0) {
+        const el = row.querySelector('[data-field="' + fieldId + '"]');
+        if (el) {
+          el.value = parseFloat(val).toFixed(2);
+          el.style.background = '#ECFDF5';
+          setTimeout(() => { el.style.background = ''; }, 2500);
+          filled++;
+        }
+      }
+    }
+
+    previewIncrementalSummary();
+    statusEl.className = filled > 0 ? 'ai-status ok' : 'ai-status';
+    statusEl.textContent = filled > 0
+      ? `✓ Filled ${filled} field${filled !== 1 ? 's' : ''} — review and hit Apply`
+      : 'No non-zero values found in response';
+  }
+
+  function previewIncrementalSummary() {
+    const rows = document.querySelectorAll('.uc-data-row');
+    const sb = document.getElementById('incr-summary');
+    if (rows.length === 0) { sb.className = 'incr-summary'; return; }
+
+    const totals = {};
+    UC_FIELDS.forEach(f => { totals[f.id] = 0; });
+    rows.forEach(row => {
+      UC_FIELDS.forEach(f => {
+        const el = row.querySelector('[data-field="' + f.id + '"]');
+        if (el) totals[f.id] += parseFloat(el.value) || 0;
+      });
+    });
+
+    const lines = UC_FIELDS
+      .filter(f => totals[f.id] > 0)
+      .map(f => `<strong>${escHtml(f.label)}:</strong> +${fmt(totals[f.id])} ${escHtml(f.unit)}${f.flexOnly ? ' <em>(Flex only)</em>' : ''}`);
+
+    if (lines.length === 0) { sb.className = 'incr-summary'; return; }
+    sb.innerHTML = '<strong>Incremental total across all use cases:</strong><br>' + lines.join(' &nbsp;·&nbsp; ');
+    sb.className = 'incr-summary show';
+  }
+
+  function setImportMsg(msg) {
+    const el = document.getElementById('imp-msg');
+    if (!msg) { el.textContent = ''; el.className = 'import-msg'; return; }
+    const [type, text] = msg.split(':');
+    el.textContent = text;
+    el.className = 'import-msg ' + type;
+  }
+
+  // ── SUMMARY LOGIC ─────────────────────────────────────────────
+
+  let sumCatChart, sumTotalChart, sumAnnualChart, sumDeltaChart;
+
+  function generateSummary() {
+    const panel = document.getElementById('summary-panel');
+    panel.classList.add('open');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Pull last-computed values from the DOM
+    const getLegacy = id => { const el = document.getElementById(id); return el ? parseValFromFmt(el.textContent) : 0; };
+    const getFlex   = id => { const el = document.getElementById(id); return el ? parseValFromFmt(el.textContent) : 0; };
+
+    const LA = parseValFromFmt(document.getElementById('tot-L-a').textContent);
+    const LB = parseValFromFmt(document.getElementById('tot-L-b').textContent);
+    const FA = parseValFromFmt(document.getElementById('tot-F-a').textContent);
+    const FB = parseValFromFmt(document.getElementById('tot-F-b').textContent);
+    const dA = FA - LA;
+    const dB = FB - LB;
+    const pctA = LA > 0 ? ((dA / LA) * 100).toFixed(1) : null;
+    const pctB = LB > 0 ? ((dB / LB) * 100).toFixed(1) : null;
+
+    const freqA = document.getElementById('pu-freq-a').options[document.getElementById('pu-freq-a').selectedIndex].text;
+    const freqB = document.getElementById('pu-freq-b').options[document.getElementById('pu-freq-b').selectedIndex].text;
+
+    const flexCheaperA = dA < 0;
+    const flexCheaperB = dB < 0;
+
+    // Key finding
+    const kf = document.getElementById('sum-key-finding');
+    if (LA === 0 && FA === 0) {
+      kf.textContent = 'Enter volumes above to generate a comparison.';
+    } else {
+      const dir = flexCheaperA ? 'saves' : 'costs';
+      const amt = fmt(Math.abs(dA));
+      const pct = pctA !== null ? ` (${Math.abs(pctA)}%)` : '';
+      kf.innerHTML = `At these volumes, migrating to Flex Credits <strong>${dir} ${amt} credits/month${pct}</strong> under Scenario A (${escHtml(freqA)} Unification). Annual impact: <strong>${fmt(Math.abs(dA * 12))} credits</strong>.`;
+    }
+
+    // Narrative
+    const narr = document.getElementById('sum-narrative');
+    narr.innerHTML = buildNarrative(LA, LB, FA, FB, dA, dB, pctA, pctB, freqA, freqB, flexCheaperA, flexCheaperB);
+
+    // Pros / Cons
+    document.getElementById('sum-legacy-pros').innerHTML = buildProCon('legacy', dA, pctA, LA, FA);
+    document.getElementById('sum-flex-pros').innerHTML   = buildProCon('flex',   dA, pctA, LA, FA);
+
+    // Service table
+    buildTable();
+
+    // Charts
+    buildSummaryCharts(LA, LB, FA, FB, dA, dB);
+  }
+
+  function parseValFromFmt(str) {
+    if (!str || str === '—' || str === '0') return 0;
+    str = str.replace(/[+,]/g, '');
+    if (str.endsWith('M')) return parseFloat(str) * 1e6;
+    if (str.endsWith('K')) return parseFloat(str) * 1e3;
+    return parseFloat(str) || 0;
+  }
+
+  function buildNarrative(LA, LB, FA, FB, dA, dB, pctA, pctB, freqA, freqB, cheapA, cheapB) {
+    if (LA === 0 && FA === 0) return '<em>No data entered yet.</em>';
+    const winner = cheapA ? '<span class="highlight-flex">Flex Credits</span>' : '<span class="highlight-legacy">Legacy</span>';
+    const loser  = cheapA ? '<span class="highlight-legacy">Legacy</span>' : '<span class="highlight-flex">Flex Credits</span>';
+    const savDir = cheapA ? 'cheaper' : 'more expensive';
+    const savAmt = fmt(Math.abs(dA));
+    const pctStr = pctA !== null ? ` — ${Math.abs(pctA)}% ${cheapA ? 'less' : 'more'}` : '';
+    const scenBDir = cheapB ? 'also cheaper' : 'more expensive';
+
+    let html = `<p style="margin-bottom:10px;">Based on the volumes entered, ${winner} is ${savDir} under <strong>Scenario A</strong> (Unification: ${escHtml(freqA)}) by <strong>${savAmt} credits/month</strong>${pctStr}. `;
+    html += `Annualized, this represents a difference of <strong>${fmt(Math.abs(dA * 12))} credits</strong>.</p>`;
+    html += `<p style="margin-bottom:10px;">Under <strong>Scenario B</strong> (Unification: ${escHtml(freqB)}), Flex Credits is ${scenBDir} — delta of ${fmt(Math.abs(dB))}/month. `;
+    html += `Unification frequency has a ${Math.abs(dA - dB) > 0 ? '<strong>significant</strong>' : 'minimal'} impact on the comparison because the rate difference between Legacy (@100K/1M) and Flex (tiered from 75K/1M) is amplified at higher run frequencies.</p>`;
+
+    if (FA > LA) {
+      html += `<p style="margin-bottom:10px;">The primary driver of Flex's higher cost is likely <strong>Real-Time Pipeline</strong> (250K/1M vs. 70K legacy) or <strong>Unification volume</strong> at high frequency. Review which services are contributing most in the breakdown table below.</p>`;
+    } else {
+      html += `<p style="margin-bottom:10px;">Flex Credits benefits from <strong>volume-tiered pricing</strong> on Data 360 services — at scale, effective rates drop significantly below the base tier. Services like Prep (40 base → 8 at T4) and Segmentation (50 → 10) improve substantially with volume.</p>`;
+    }
+    html += `<p>Note: Flex Credits also unlocks <strong>Agentforce Actions, LLM Prompts, and Speech Foundations</strong> which have no equivalent in the legacy rate card — these are additive to the Flex total shown.</p>`;
+    return html;
+  }
+
+  function buildProCon(side, dA, pctA, LA, FA) {
+    const cheapFlex = dA < 0;
+    const pros = [], cons = [];
+    if (side === 'legacy') {
+      if (!cheapFlex) pros.push(['✅', `Lower cost at current volumes — ${fmt(Math.abs(dA))}/mo less than Flex`]);
+      pros.push(['✅', 'Flat, predictable rates — no tier complexity']);
+      pros.push(['✅', 'Existing contract — no migration effort']);
+      if (cheapFlex) cons.push(['⚠️', `More expensive than Flex at current volumes by ${fmt(Math.abs(dA))}/mo`]);
+      cons.push(['⚠️', 'No access to Agentforce Actions, LLM Prompts, or Speech Foundations']);
+      cons.push(['⚠️', 'Rates do not reduce at higher volume — no tier benefit']);
+      cons.push(['⚠️', 'Profile Unification at @100K/1M — significantly higher than Flex @75K base']);
+    } else {
+      if (cheapFlex) pros.push(['✅', `Lower cost at current volumes — ${fmt(Math.abs(dA))}/mo less than Legacy`]);
+      pros.push(['✅', 'Volume-tiered pricing — effective rate drops as usage scales']);
+      pros.push(['✅', 'Includes Agentforce Actions (×20), LLM Prompts, and Speech Foundations']);
+      pros.push(['✅', 'Fungible credits — can be applied across any usage type']);
+      pros.push(['✅', 'Unification base rate 25% lower than Legacy (75K vs. 100K/1M)']);
+      if (!cheapFlex) cons.push(['⚠️', `Higher cost at current volumes by ${fmt(Math.abs(dA))}/mo vs. Legacy`]);
+      cons.push(['⚠️', 'Real-Time Pipeline significantly higher (250K vs. 70K/1M for sub-second events)']);
+      cons.push(['⚠️', 'Tier resets monthly per usage type — spiky usage stays in Base tier']);
+      cons.push(['⚠️', 'Migration and contract renegotiation required']);
+    }
+    let html = '<ul class="pro-con-list">';
+    for (const [icon, text] of [...pros, ...cons]) {
+      html += `<li><span class="icon">${icon}</span><span>${text}</span></li>`;
+    }
+    html += '</ul>';
+    return html;
+  }
+
+  function buildTable() {
+    document.getElementById('sum-table-guide').innerHTML =
+      '<div style="background:#FFFBEB;border-bottom:1px solid #FDE68A;padding:10px 16px;font-size:.73rem;color:#78350F;line-height:1.7;">' +
+      '<strong>How to read this table:</strong> ' +
+      'The <span style="color:#4338CA;font-weight:700;">Legacy Credits</span> and <span style="color:#059669;font-weight:700;">Flex Credits</span> columns show monthly credits consumed per service under each model. ' +
+      'The <strong>&Delta; column</strong> is <em>Flex minus Legacy</em> &mdash; ' +
+      'a <span style="color:#059669;font-weight:700;">green negative (e.g. &minus;180,000)</span> means Flex burns <em>fewer</em> credits for that service; ' +
+      'a <span style="color:#EF4444;font-weight:700;">red positive (e.g. +54.9K)</span> means Flex burns <em>more</em>. ' +
+      'Fewer credits = lower burn rate against the Flex entitlement, so green rows favour migration. ' +
+      'Red rows (Segmentation, Activation, Real-Time) have higher Flex base rates but drop significantly once volume crosses into T2/T3 tiers &mdash; check the tier badge in the main calculator.' +
+      '</div>';
+
+    const services = [
+      { name: 'Data Pipeline',         L: 'cr-L-pipeline', F: 'cr-F-pipeline' },
+      { name: 'Data Prep / Transforms', L: 'cr-L-prep',     F: 'cr-F-prep' },
+      { name: 'Unstructured Processing',L: 'cr-L-unstr',    F: 'cr-F-unstr' },
+      { name: 'Intelligent Processing', L: 'cr-L-intel',    F: 'cr-F-intel' },
+      { name: 'Federation / Sharing',   L: 'cr-L-fed',      F: 'cr-F-fed' },
+      { name: 'Unification (Scen A)',   L: 'cr-L-unif-a',   F: 'cr-F-unif-a' },
+      { name: 'Data Queries',           L: 'cr-L-qry',      F: 'cr-F-qry' },
+      { name: 'Segmentation',           L: 'cr-L-seg',      F: 'cr-F-seg' },
+      { name: 'Activation (Batch)',      L: 'cr-L-act',         F: 'cr-F-act'        },
+      { name: 'Activation (Streaming)', L: 'cr-L-act-stream',  F: 'cr-F-act-stream' },
+      { name: 'Real-Time Pipeline',     L: 'cr-L-rt',       F: 'cr-F-rt' },
+      { name: 'Code Extension',         L: 'cr-L-code',     F: 'cr-F-code' },
+    ];
+    let html = '';
+    let totL = 0, totF = 0;
+    for (const s of services) {
+      const lv = parseValFromFmt(document.getElementById(s.L) ? document.getElementById(s.L).textContent : '0');
+      const fv = parseValFromFmt(document.getElementById(s.F) ? document.getElementById(s.F).textContent : '0');
+      if (lv === 0 && fv === 0) continue;
+      const d = fv - lv;
+      const pct = lv > 0 ? ((d / lv) * 100).toFixed(1) : '—';
+      const dColor = d < 0 ? '#059669' : d > 0 ? '#EF4444' : '#6B7280';
+      totL += lv; totF += fv;
+      html += `<tr style="border-bottom:1px solid #F1F5F9;">
+        <td style="padding:6px 10px;font-size:.78rem;color:#374151;">${s.name}</td>
+        <td style="padding:6px 10px;text-align:right;color:#4338CA;font-weight:600;">${fmt(lv)}</td>
+        <td style="padding:6px 10px;text-align:right;color:#059669;font-weight:600;">${fmt(fv)}</td>
+        <td style="padding:6px 10px;text-align:right;color:${dColor};font-weight:600;">${d >= 0 ? '+' : ''}${fmt(d)}</td>
+        <td style="padding:6px 10px;text-align:right;color:${dColor};">${pct !== '—' ? (d >= 0 ? '+' : '') + pct + '%' : '—'}</td>
+      </tr>`;
+    }
+    const totD = totF - totL;
+    const totPct = totL > 0 ? ((totD / totL) * 100).toFixed(1) : '—';
+    const totColor = totD < 0 ? '#059669' : totD > 0 ? '#EF4444' : '#6B7280';
+    html += `<tr style="background:#F8FAFC;font-weight:700;border-top:2px solid #E5E7EB;">
+      <td style="padding:7px 10px;font-size:.78rem;">TOTAL</td>
+      <td style="padding:7px 10px;text-align:right;color:#4338CA;">${fmt(totL)}</td>
+      <td style="padding:7px 10px;text-align:right;color:#059669;">${fmt(totF)}</td>
+      <td style="padding:7px 10px;text-align:right;color:${totColor};">${totD >= 0 ? '+' : ''}${fmt(totD)}</td>
+      <td style="padding:7px 10px;text-align:right;color:${totColor};">${totPct !== '—' ? (totD >= 0 ? '+' : '') + totPct + '%' : '—'}</td>
+    </tr>`;
+    document.getElementById('sum-table-body').innerHTML = html;
+  }
+
+  function buildSummaryCharts(LA, LB, FA, FB, dA, dB) {
+    const services = ['Pipeline','Prep','Unstructured','Intelligent','Fed/Share','Unification','Queries','Seg','Activation Batch','Activation Stream','Real-Time','Compute'];
+    const legIds = ['cr-L-pipeline','cr-L-prep','cr-L-unstr','cr-L-intel','cr-L-fed','cr-L-unif-a','cr-L-qry','cr-L-seg','cr-L-act','cr-L-act-stream','cr-L-rt','cr-L-code'];
+    const flxIds = ['cr-F-pipeline','cr-F-prep','cr-F-unstr','cr-F-intel','cr-F-fed','cr-F-unif-a','cr-F-qry','cr-F-seg','cr-F-act','cr-F-act-stream','cr-F-rt','cr-F-code'];
+    const legData = legIds.map(id => parseValFromFmt(document.getElementById(id) ? document.getElementById(id).textContent : '0'));
+    const flxData = flxIds.map(id => parseValFromFmt(document.getElementById(id) ? document.getElementById(id).textContent : '0'));
+
+    const chartOpts = (yLabel) => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } },
+      scales: {
+        x: { ticks: { font: { size: 9 }, maxRotation: 40 } },
+        y: { title: { display: !!yLabel, text: yLabel, font: { size: 9 } }, ticks: { font: { size: 9 }, callback: n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(0)+'K' : n } }
+      }
+    });
+
+    if (sumCatChart)   { sumCatChart.destroy(); }
+    if (sumTotalChart) { sumTotalChart.destroy(); }
+    if (sumAnnualChart){ sumAnnualChart.destroy(); }
+    if (sumDeltaChart) { sumDeltaChart.destroy(); }
+
+    sumCatChart = new Chart(document.getElementById('sumCatChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: services, datasets: [
+        { label: 'Legacy', data: legData, backgroundColor: 'rgba(67,56,202,0.75)', borderRadius: 3 },
+        { label: 'Flex',   data: flxData, backgroundColor: 'rgba(5,150,105,0.75)',  borderRadius: 3 },
+      ]},
+      options: chartOpts()
+    });
+
+    sumTotalChart = new Chart(document.getElementById('sumTotalChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: ['Legacy — Scen A', 'Legacy — Scen B', 'Flex — Scen A', 'Flex — Scen B'],
+        datasets: [{ data: [LA, LB, FA, FB], backgroundColor: ['rgba(67,56,202,0.85)','rgba(67,56,202,0.4)','rgba(5,150,105,0.85)','rgba(5,150,105,0.4)'], borderRadius: 4 }]
+      },
+      options: { ...chartOpts(), plugins: { legend: { display: false } } }
+    });
+
+    sumAnnualChart = new Chart(document.getElementById('sumAnnualChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: ['Legacy', 'Flex'],
+        datasets: [{ data: [LA * 12, FA * 12], backgroundColor: ['rgba(67,56,202,0.8)','rgba(5,150,105,0.8)'], borderRadius: 4 }]
+      },
+      options: { ...chartOpts('Annual Credits'), plugins: { legend: { display: false } } }
+    });
+
+    const deltaData = legIds.map((id, i) => {
+      const l = parseValFromFmt(document.getElementById(id) ? document.getElementById(id).textContent : '0');
+      const f = parseValFromFmt(document.getElementById(flxIds[i]) ? document.getElementById(flxIds[i]).textContent : '0');
+      return f - l;
+    });
+    sumDeltaChart = new Chart(document.getElementById('sumDeltaChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: services, datasets: [{
+        label: 'Flex − Legacy',
+        data: deltaData,
+        backgroundColor: deltaData.map(d => d < 0 ? 'rgba(5,150,105,0.75)' : 'rgba(239,68,68,0.75)'),
+        borderRadius: 3
+      }]},
+      options: { ...chartOpts('Credits'), plugins: { legend: { display: false } } }
+    });
+  }
+
+  // ── BURN FORECAST ─────────────────────────────────────────────
+
+  // fcBurnChart and fcDaysChart declared at top with other chart vars and initialized in initCharts()
+
+  function toggleForecast() {
+    const hdr = document.getElementById('fc-toggle');
+    const body = document.getElementById('fc-body');
+    hdr.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+
+  // Set today's date as default
+  (function() {
+    const d = new Date();
+    const iso = d.toISOString().slice(0, 10);
+    document.getElementById('fc-today').value = iso;
+  })();
+
+  // Frequency options: label → monthly multiplier
+  const FREQ_OPTIONS = [
+    { label: 'Every 15 min', runs: 2976 },
+    { label: 'Every 30 min', runs: 1488 },
+    { label: 'Every 45 min', runs: 992  },
+    { label: 'Every 60 min', runs: 744  },
+    { label: '4× per day',   runs: 288  },
+    { label: '2× per day',   runs: 144  },
+    { label: '1× per day',   runs: 30.4 },
+    { label: '5× per week',  runs: 21.7 },
+    { label: '3× per week',  runs: 13   },
+    { label: '2× per week',  runs: 8.7  },
+    { label: '1× per week',  runs: 4.3  },
+  ];
+
+  function getFreqLabel(selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return '1× per day';
+    return sel.options[sel.selectedIndex].text.split('(')[0].trim();
+  }
+
+  function getMonthlyBurn(unifRuns) {
+    // Use cached shared totals from last calc() run — only recompute unification
+    const Lunif = v('v-unif') * 100000 * unifRuns;
+    const legacyBurn = _cachedLshared + Lunif;
+    const flexBurn   = _cachedFshared + tieredCredits(v('v-unif') * unifRuns, D360.unif).credits;
+    return { legacyBurn, flexBurn };
+  }
+
+  function addDays(dateStr, days) {
+    if (!dateStr) return null;
+    const d = new Date(dateStr);
+    d.setDate(d.getDate() + Math.floor(days));
+    return d;
+  }
+
+  function fmtDate(d) {
+    if (!d || isNaN(d)) return 'Never runs out';
+    return d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
+  }
+
+  function runOutDate(todayStr, balance, monthlyBurn) {
+    if (monthlyBurn <= 0) return null; // never
+    const daysUntilEmpty = (balance / monthlyBurn) * 30.44;
+    return addDays(todayStr, daysUntilEmpty);
+  }
+
+  function dateClass(runOut, endDate) {
+    if (!runOut) return 'blue'; // never runs out
+    if (!endDate) return 'amber';
+    const end = new Date(endDate);
+    const diff = (end - runOut) / 86400000;
+    if (runOut > end) return 'green';   // survives past EoC
+    if (diff < 90)    return 'amber';
+    return 'red';
+  }
+
+  function survivesEoC(runOut, endDate) {
+    if (!runOut) return '✅ Yes';
+    if (!endDate) return '—';
+    return runOut > new Date(endDate) ? '✅ Yes' : '❌ No';
+  }
+
+  function daysDelta(runOutL, runOutF) {
+    if (!runOutL || !runOutF) return null;
+    return Math.round((runOutF - runOutL) / 86400000);
+  }
+
+  function runForecast() {
+    const balance    = parseFloat(document.getElementById('fc-balance').value) || 0;
+    const topup      = parseFloat(document.getElementById('fc-topup').value)   || 0;
+    const todayStr   = document.getElementById('fc-today').value;
+    const endDateStr = document.getElementById('fc-end').value;
+
+    if (balance === 0 && topup === 0) return;
+
+    const freqA = parseFloat(document.getElementById('pu-freq-a').value) || 30.4;
+    const freqB = parseFloat(document.getElementById('pu-freq-b').value) || 4.3;
+    const freqALabel = getFreqLabel('pu-freq-a');
+    const freqBLabel = getFreqLabel('pu-freq-b');
+
+    // Build scenario list — never duplicate a row that matches freqA/freqB
+    const SCENARIOS = [
+      { name: '1. Current Usage', freq: freqA, label: freqALabel, topup: false },
+    ];
+    if (freqA !== 30.4) SCENARIOS.push({ name: '2. Daily Unification',    freq: 30.4, label: '1× per day',  topup: false });
+    if (freqA !== 4.3)  SCENARIOS.push({ name: '3. Weekly Unification',   freq: 4.3,  label: '1× per week', topup: false });
+    // Custom Scenario B row if it differs from the fixed ones and from freqA
+    if (freqB !== freqA && freqB !== 30.4 && freqB !== 4.3) {
+      SCENARIOS.push({ name: `Scen B. ${freqBLabel}`, freq: freqB, label: freqBLabel, topup: false });
+    }
+    SCENARIOS.push({ name: '4. Daily Unif + Top Up',  freq: 30.4, label: '1× per day',  topup: true });
+    SCENARIOS.push({ name: '5. Weekly Unif + Top Up', freq: 4.3,  label: '1× per week', topup: true });
+    if (freqA !== 30.4 && freqA !== 4.3) {
+      SCENARIOS.push({ name: `A+TopUp. ${freqALabel}`, freq: freqA, label: freqALabel, topup: true });
+    }
+
+    const results = SCENARIOS.map(s => {
+      const eff = balance + (s.topup ? topup : 0);
+      const { legacyBurn } = getMonthlyBurn(s.freq);
+      const runOut = runOutDate(todayStr, eff, legacyBurn);
+      return { ...s, legacyBurn, runOut, balance: eff };
+    });
+
+    // Render table — Legacy only
+    const endDate = endDateStr ? new Date(endDateStr) : null;
+    let html = '';
+    for (const r of results) {
+      const cls = dateClass(r.runOut, endDateStr);
+      let daysAtEoC = '—';
+      if (endDate && r.runOut) {
+        const d = Math.round((endDate - r.runOut) / 86400000);
+        if (r.runOut > endDate) {
+          daysAtEoC = `<span style="color:#059669;font-weight:700;">+${d}d buffer</span>`;
+        } else {
+          daysAtEoC = `<span style="color:#EF4444;font-weight:700;">${Math.abs(d)}d short</span>`;
+        }
+      } else if (!r.runOut) {
+        daysAtEoC = '<span style="color:#0057A8;font-weight:700;">Never runs out</span>';
+      }
+      html += `<tr>
+        <td><div class="fc-scen-name">${escHtml(r.name)}</div></td>
+        <td><div class="fc-freq">${escHtml(r.label)}</div></td>
+        <td class="fc-burn">${fmt(Math.round(r.legacyBurn))}</td>
+        <td><span class="runout-date ${cls}">${fmtDate(r.runOut)}</span></td>
+        <td>${survivesEoC(r.runOut, endDateStr)}</td>
+        <td>${daysAtEoC}</td>
+      </tr>`;
+    }
+    document.getElementById('fc-tbody').innerHTML = html;
+
+    buildForecastCharts(results);
+
+    // Summary box
+    const baseScen = results.find(r => r.name === '1. Current Usage') || results[0];
+    const topupScen = results.find(r => r.topup && r.freq === 4.3) || null;
+    let sumHtml = `<strong>Forecast Summary (Legacy Rate Card)</strong><br>`;
+    sumHtml += `At current volumes with ${escHtml(baseScen.label)} Unification, the Legacy contract burns ~${fmt(Math.round(baseScen.legacyBurn))} credits/month. `;
+    sumHtml += `Credits run out: <strong>${fmtDate(baseScen.runOut)}</strong>. `;
+    if (endDateStr) {
+      const end = new Date(endDateStr);
+      const today2 = todayStr ? new Date(todayStr) : new Date();
+      const daysLeft = Math.round((end - today2) / 86400000);
+      sumHtml += `Contract ends ${fmtDate(end)} (${daysLeft} days away). `;
+    }
+    if (topupScen) {
+      sumHtml += `With a ${fmt(topup)}-credit top-up under weekly Unification, credits last until ${fmtDate(topupScen.runOut)}.`;
+    }
+    const sb = document.getElementById('fc-summary-box');
+    sb.innerHTML = sumHtml;
+    sb.style.display = 'block';
+  }
+
+  function buildForecastCharts(results) {
+    document.getElementById('fc-chart-row').style.display = 'grid';
+    const labels     = results.map(r => r.name);
+    const burns      = results.map(r => Math.round(r.legacyBurn));
+    const todayVal   = document.getElementById('fc-today').value;
+    const today      = todayVal ? new Date(todayVal) : new Date();
+    const daysArr    = results.map(r => r.runOut ? Math.max(0, Math.round((r.runOut - today) / 86400000)) : 9999);
+    const cappedDays = daysArr.map(d => Math.min(d, 3000));
+    const bgColors   = cappedDays.map((d, i) => daysArr[i] >= 9999 ? 'rgba(0,87,168,0.75)' : d > 0 ? 'rgba(5,150,105,0.75)' : 'rgba(239,68,68,0.75)');
+
+    // Update in-place — no destroy/recreate
+    fcBurnChart.data.labels                   = labels;
+    fcBurnChart.data.datasets[0].data         = burns;
+    fcBurnChart.update('none');
+
+    fcDaysChart.data.labels                              = labels;
+    fcDaysChart.data.datasets[0].data                   = cappedDays;
+    fcDaysChart.data.datasets[0].backgroundColor        = bgColors;
+    // Store daysArr on chart for tooltip access
+    fcDaysChart._daysArr = daysArr;
+    fcDaysChart.options.plugins.tooltip.callbacks.label = ctx => {
+      const real = (fcDaysChart._daysArr || [])[ctx.dataIndex];
+      return `Days until run-out: ${real >= 9999 ? 'Never' : real}`;
+    };
+    fcDaysChart.update('none');
+  }
+
+  // Re-run forecast whenever calc() updates values
+  const _origCalc = calc;
+  calc = function() { _origCalc(); runForecast(); calcPricing(); };
+
+  // ── CONTRACT PRICING ──────────────────────────────────────────
+  // Note: pcBreakevenChart and pcBarChart are declared and initialized in initCharts()
+
+  function togglePricing() {
+    const hdr  = document.getElementById('pc-toggle');
+    const body = document.getElementById('pc-body');
+    hdr.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+
+  function fmtUSD(n) {
+    if (n === null || isNaN(n)) return '—';
+    const rounded = Math.round(n);
+    return (rounded < 0 ? '-$' : '$') + Math.abs(rounded).toLocaleString();
+  }
+
+  function calcPricing() {
+    const pLacv = parseFloat(document.getElementById('pc-L-acv').value) || 0;
+    const pFacv = parseFloat(document.getElementById('pc-F-acv').value) || 0;
+    const pAacv = parseFloat(document.getElementById('pc-A-acv').value) || 0;
+    if (!pLacv && !pFacv) return; // early-exit: AELA has a pre-filled default so check Legacy+Flex only
+
+    const freqA = parseFloat(document.getElementById('pu-freq-a').value) || 30.4;
+    const { flexBurn, legacyBurn } = getMonthlyBurn(freqA);
+    const projFlex   = flexBurn   * 12;
+    const projLegacy = legacyBurn * 12;
+
+    // Read inputs (reuse acv values already parsed above)
+    const pL = {
+      acv:     pLacv,
+      credits: parseFloat(document.getElementById('pc-L-credits').value) || 0,
+      term:    parseFloat(document.getElementById('pc-L-term').value)    || 1,
+    };
+    const pF = {
+      acv:     pFacv,
+      credits: parseFloat(document.getElementById('pc-F-credits').value) || 0,
+      term:    parseFloat(document.getElementById('pc-F-term').value)    || 2,
+    };
+    const pA = {
+      acv:  pAacv || 1050000,
+      term: parseFloat(document.getElementById('pc-A-term').value) || 2,
+    };
+
+    // $/100K credits (baseline entitlement rate — Legacy and Standard Flex only; AELA is unlimited)
+    const rateL = pL.acv > 0 && pL.credits > 0 ? (pL.acv / pL.credits) * 100000 : null;
+    const rateF = pF.acv > 0 && pF.credits > 0 ? (pF.acv / pF.credits) * 100000 : null;
+
+    // Overage: credits consumed beyond entitlement, priced at baseline rate
+    const overageL = projLegacy > pL.credits && pL.credits > 0
+      ? ((projLegacy - pL.credits) / 100000) * (rateL || 0) : 0;
+    const overageF = projFlex > pF.credits && pF.credits > 0
+      ? ((projFlex   - pF.credits) / 100000) * (rateF || 0) : 0;
+
+    const unusedL = pL.credits > 0 ? Math.max(0, pL.credits - projLegacy) : 0;
+    const unusedF = pF.credits > 0 ? Math.max(0, pF.credits - projFlex)   : 0;
+
+    // Effective annual cost = ACV + overage (AELA is always just the fixed ACV — unlimited, no overage)
+    const effL = pL.acv > 0 ? pL.acv + overageL : null;
+    const effF = pF.acv > 0 ? pF.acv + overageF : null;
+    const effA = pA.acv;
+
+    // Update Legacy derived fields
+    setText('pc-L-rate',    rateL    !== null ? fmtUSD(rateL)    : '—');
+    setText('pc-L-burn',    projLegacy > 0    ? fmt(Math.round(projLegacy)) + ' credits' : '—');
+    setText('pc-L-overage', overageL > 0      ? fmtUSD(overageL) + ' est.' : '$0');
+    setText('pc-L-unused',  pL.credits > 0    ? fmt(Math.round(unusedL)) + ' credits' : '—');
+    setText('pc-L-effcost', effL !== null      ? fmtUSD(effL) : '—');
+    colorEl('pc-L-overage', overageL > 0 ? 'bad' : 'good');
+
+    // Update Flex derived fields
+    setText('pc-F-rate',    rateF    !== null ? fmtUSD(rateF)    : '—');
+    setText('pc-F-burn',    projFlex > 0      ? fmt(Math.round(projFlex))   + ' credits' : '—');
+    setText('pc-F-overage', overageF > 0      ? fmtUSD(overageF) + ' est.' : '$0');
+    setText('pc-F-unused',  pF.credits > 0    ? fmt(Math.round(unusedF)) + ' credits' : '—');
+    setText('pc-F-effcost', effF !== null      ? fmtUSD(effF) : '—');
+    colorEl('pc-F-overage', overageF > 0 ? 'bad' : 'good');
+
+    // Update AELA derived fields — no rate/overage/entitlement rows, truly unlimited
+    setText('pc-A-burn',    projFlex > 0 ? fmt(Math.round(projFlex)) + ' credits (unlimited)' : '—');
+    setText('pc-A-effcost', fmtUSD(effA));
+
+    // Recommendation
+    const costs = [
+      { name: 'Legacy',        cost: effL, overage: overageL },
+      { name: 'Standard Flex', cost: effF, overage: overageF },
+      { name: 'AELA',          cost: effA, overage: 0 },
+    ].filter(c => c.cost !== null && c.cost > 0);
+
+    const recEl = document.getElementById('pc-recommendation');
+    if (costs.length === 0) {
+      recEl.className = 'pc-recommendation rec-none';
+      recEl.innerHTML = 'Enter contract values above to see a recommendation.';
+    } else {
+      costs.sort((a, b) => a.cost - b.cost);
+      const winner = costs[0];
+      const baseline = costs.find(c => c.name === 'Legacy') || costs[costs.length - 1];
+      const saving = baseline ? baseline.cost - winner.cost : 0;
+      const cls = winner.name === 'AELA' ? 'rec-aela' : winner.name === 'Standard Flex' ? 'rec-flex' : 'rec-legacy';
+      const icon = winner.name === 'AELA' ? '♾️' : winner.name === 'Standard Flex' ? '🟢' : '🔷';
+      recEl.className = 'pc-recommendation ' + cls;
+      let recHtml = `<strong>${icon} ${winner.name} is the lowest-cost option at projected volumes</strong> — ${fmtUSD(winner.cost)}/year effective cost.`;
+      if (saving > 0 && baseline.name !== winner.name) {
+        recHtml += ` That's <strong>${fmtUSD(saving)} less per year</strong> than ${baseline.name}.`;
+      }
+      if (winner.name === 'AELA') {
+        recHtml += ` Zero overage exposure regardless of consumption growth.`;
+      } else if (winner.overage > 0) {
+        recHtml += ` <span style="color:#EF4444;">⚠️ Includes ~${fmtUSD(winner.overage)} estimated overage at projected volume.</span>`;
+      }
+      recEl.innerHTML = recHtml;
+    }
+
+    // Savings table
+    buildSavingsTable(costs, effL, effF, effA, rateL, rateF, overageL, overageF);
+
+    // Charts
+    buildPricingCharts(pL, pF, pA, rateL, rateF, effL, effF, effA, projFlex, projLegacy);
+  }
+
+  function setText(id, val) {
+    const el = document.getElementById(id); if (el) el.textContent = val;
+  }
+
+  function colorEl(id, cls) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'pc-derived-val ' + cls;
+  }
+
+  function buildSavingsTable(costs, effL, effF, effA, rateL, rateF, overageL, overageF) {
+    const baseline = effL || 0;
+    const rows = [
+      { name: 'Legacy Rate Card',  cost: effL, rate: rateL, overage: overageL, cls: '#4338CA', isAELA: false },
+      { name: 'Standard Flex',     cost: effF, rate: rateF, overage: overageF, cls: '#059669', isAELA: false },
+      { name: 'AELA / Unlimited',  cost: effA, rate: null,  overage: null,     cls: '#065F46', isAELA: true  },
+    ];
+    let html = '';
+    for (const r of rows) {
+      if (!r.cost) continue;
+      const vsLegacy = baseline > 0 ? r.cost - baseline : null;
+      const vsColor  = vsLegacy === null ? '' : vsLegacy < 0 ? 'color:#059669;font-weight:700;' : vsLegacy > 0 ? 'color:#EF4444;font-weight:700;' : '';
+      const isWinner = costs.length > 0 && r.cost === Math.min(...costs.map(c => c.cost));
+      const winnerBadge = isWinner ? '<span class="winner-badge">Best value</span>' : '';
+      const overageCell = r.isAELA
+        ? '<span style="color:#059669;font-weight:700;">N/A — Unlimited ♾️</span>'
+        : r.overage > 0 ? `<span style="color:#EF4444;">⚠️ ${fmtUSD(r.overage)}</span>` : '<span style="color:#059669;">✅ None</span>';
+      const rateCell  = r.isAELA ? '<span style="color:#6B7280;">N/A — Unlimited</span>' : (r.rate ? fmtUSD(r.rate) : '—');
+      const verdictCell = r.isAELA ? 'Fixed cost, unlimited consumption — no overage possible' : r.overage > 0 ? 'Over-entitlement at proj. volume' : 'Within entitlement';
+      html += `<tr style="border-bottom:1px solid #F1F5F9;">
+        <td style="padding:8px 12px;font-weight:600;color:${r.cls};">${r.name}${winnerBadge}</td>
+        <td style="padding:8px 12px;text-align:right;">${fmtUSD(r.cost)}</td>
+        <td style="padding:8px 12px;text-align:right;${vsColor}">${vsLegacy !== null ? (vsLegacy > 0 ? '+' : '') + fmtUSD(vsLegacy) : '—'}</td>
+        <td style="padding:8px 12px;text-align:right;">${overageCell}</td>
+        <td style="padding:8px 12px;text-align:right;">${rateCell}</td>
+        <td style="padding:8px 12px;">${verdictCell}</td>
+      </tr>`;
+    }
+    document.getElementById('pc-savings-tbody').innerHTML = html;
+  }
+
+  function buildPricingCharts(pL, pF, pA, rateL, rateF, effL, effF, effA, projFlex, projLegacy) {
+    // Update break-even line chart in-place
+    // AELA is a flat line (fixed cost regardless of volume); Legacy/Flex curves rise above their entitlement
+    const maxX = Math.max(projFlex * 2, projLegacy * 2, 500000000);
+    const steps = 60;
+    const xVals = Array.from({ length: steps + 1 }, (_, i) => (maxX / steps) * i);
+    const xLabels = xVals.map(x => x >= 1e9 ? (x/1e9).toFixed(1)+'B' : x >= 1e6 ? (x/1e6).toFixed(0)+'M' : (x/1e3).toFixed(0)+'K');
+
+    const costCurve = (acv, entitlement, rate) => {
+      if (!acv || !rate) return xVals.map(() => null);
+      return xVals.map(x => {
+        if (x <= entitlement) return acv;
+        return acv + ((x - entitlement) / 100000) * rate;
+      });
+    };
+
+    pcBreakevenChart.data.labels = xLabels;
+    pcBreakevenChart.data.datasets[0].data = costCurve(pL.acv, pL.credits, rateL);
+    pcBreakevenChart.data.datasets[1].data = costCurve(pF.acv, pF.credits, rateF);
+    pcBreakevenChart.data.datasets[2].data = xVals.map(() => pA.acv || null);
+    pcBreakevenChart.update('none');
+
+    // Update bar chart in-place — fixed labels, null for unfilled contracts
+    pcBarChart.data.datasets[0].data = [effL || null, effF || null, effA || null];
+    pcBarChart.update('none');
+  }
+</script>
+
+</body>
+</html>

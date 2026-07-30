@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incremental Use Case — Credit Consumption Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F3F4F6; color: #1B2A4A; min-height: 100vh; }
+
+    /* HEADER */
+    .site-header { background: #1B2A4A; border-bottom: 3px solid #0057A8; padding: 18px 32px; display: flex; align-items: center; gap: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+    .header-text { flex: 1; }
+    .header-text h1 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    .header-text .sub { margin-top: 4px; font-size: .82rem; color: #94A3B8; }
+    .header-conf { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FCA5A5; margin-top: 5px; }
+    .header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hbadge { border-radius: 6px; padding: 5px 12px; font-size: .75rem; font-weight: 700; }
+    .hbadge-sf { background: #0057A8; color: #fff; }
+    .hbadge-inc { background: #059669; color: #fff; }
+
+    /* WIZARD STEPS */
+    .wizard-nav { max-width: 1200px; margin: 0 auto; padding: 20px 20px 0; display: flex; gap: 0; }
+    .step-tab { flex: 1; padding: 12px 16px; background: #fff; border: 1px solid #E5E7EB; border-bottom: none; cursor: pointer; font-size: .8rem; font-weight: 600; color: #9CA3AF; display: flex; align-items: center; gap: 8px; transition: all .15s; border-radius: 8px 8px 0 0; margin-right: 4px; }
+    .step-tab:last-child { margin-right: 0; }
+    .step-tab.active { background: #1B2A4A; color: #fff; border-color: #1B2A4A; }
+    .step-tab.done   { background: #ECFDF5; color: #059669; border-color: #6EE7B7; }
+    .step-tab .step-num { width: 22px; height: 22px; border-radius: 50%; background: currentColor; display: flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 800; flex-shrink: 0; color: #9CA3AF; }
+    .step-tab.active .step-num { background: rgba(255,255,255,.25); color: #fff; }
+    .step-tab.done .step-num { background: #059669; color: #fff; }
+    .step-tab .step-label { line-height: 1.2; }
+    .step-tab .step-sublabel { font-size: .68rem; font-weight: 400; opacity: .7; }
+
+    /* PANELS */
+    .panels-wrap { max-width: 1200px; margin: 0 auto 0; padding: 0 20px; }
+    .panel { background: #fff; border-radius: 0 0 12px 12px; border: 1px solid #E5E7EB; border-top: none; box-shadow: 0 2px 8px rgba(0,0,0,.07); display: none; padding: 28px; }
+    .panel.active { display: block; }
+
+    /* SECTION HEADINGS */
+    .section-title { font-size: .92rem; font-weight: 700; color: #1B2A4A; margin-bottom: 4px; }
+    .section-sub { font-size: .78rem; color: #6B7280; margin-bottom: 20px; line-height: 1.5; }
+    .divider { border: none; border-top: 1px solid #E5E7EB; margin: 24px 0; }
+
+    /* FORM GRIDS */
+    .field-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .field-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .field-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 700px) {
+      .field-grid-3, .field-grid-4 { grid-template-columns: 1fr 1fr; }
+      .field-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: .68rem; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; }
+    .field input, .field select, .field textarea {
+      padding: 8px 10px; border: 1px solid #D1D5DB; border-radius: 7px; font-size: .83rem;
+      background: #FAFAFA; color: #1B2A4A; transition: border-color .15s, box-shadow .15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: #0057A8; box-shadow: 0 0 0 3px rgba(0,87,168,.1); background: #fff;
+    }
+    .field textarea { resize: vertical; min-height: 90px; font-size: .8rem; line-height: 1.5; }
+    .field .hint { font-size: .67rem; color: #9CA3AF; line-height: 1.4; }
+    .field .hint.info { color: #0057A8; }
+
+    /* CONTRACT RADIO */
+    .contract-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+    @media (max-width: 900px) { .contract-grid { grid-template-columns: 1fr 1fr; } }
+    .ct-option { border: 2px solid #E5E7EB; border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: all .15s; }
+    .ct-option:hover { border-color: #93C5FD; background: #EFF6FF; }
+    .ct-option.selected { border-color: #0057A8; background: #EFF6FF; }
+    .ct-option input[type=radio] { display: none; }
+    .ct-option .ct-name { font-size: .82rem; font-weight: 700; color: #1B2A4A; }
+    .ct-option .ct-desc { font-size: .67rem; color: #6B7280; margin-top: 3px; line-height: 1.4; }
+    .ct-option.selected .ct-name { color: #0057A8; }
+
+    /* PASTE AREA */
+    .paste-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+    .paste-card h4 { font-size: .75rem; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+
+    /* FILE UPLOAD */
+    .upload-zone { border: 2px dashed #CBD5E1; border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; transition: all .2s; background: #F8FAFC; }
+    .upload-zone:hover, .upload-zone.dragover { border-color: #0057A8; background: #EFF6FF; }
+    .upload-zone .uz-icon { font-size: 2rem; margin-bottom: 8px; }
+    .upload-zone .uz-main { font-size: .82rem; font-weight: 600; color: #374151; }
+    .upload-zone .uz-sub { font-size: .73rem; color: #9CA3AF; margin-top: 4px; }
+    .upload-zone input[type=file] { display: none; }
+    .file-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .file-item { display: flex; align-items: center; gap: 8px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 6px; padding: 6px 10px; font-size: .75rem; color: #065F46; }
+    .file-item .fi-name { flex: 1; font-weight: 600; }
+    .file-item .fi-remove { cursor: pointer; color: #EF4444; font-weight: 700; }
+
+    /* DIMENSION QUESTIONS */
+    .dim-block { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+    .dim-block .dim-label { font-size: .7rem; font-weight: 700; color: #92400E; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+    .dim-block .dim-q { font-size: .83rem; font-weight: 600; color: #1B2A4A; margin-bottom: 8px; }
+    .dim-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dim-opt { border: 1px solid #D1D5DB; border-radius: 6px; padding: 5px 12px; font-size: .78rem; cursor: pointer; transition: all .15s; background: #fff; color: #374151; }
+    .dim-opt:hover { border-color: #0057A8; background: #EFF6FF; }
+    .dim-opt.selected { border-color: #0057A8; background: #0057A8; color: #fff; }
+
+    /* SERVICE VOLUME TABLE */
+    .svc-table-wrap { overflow-x: auto; }
+    .svc-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .svc-table th { background: #1B2A4A; color: #fff; padding: 9px 12px; text-align: left; font-size: .7rem; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+    .svc-table th.green { background: #059669; }
+    .svc-table td { padding: 8px 12px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    .svc-table tr:last-child td { border-bottom: none; }
+    .svc-table tr:hover td { background: #F8FAFC; }
+    .svc-table .svc-name { font-weight: 600; color: #1B2A4A; }
+    .svc-table .svc-unit { font-size: .67rem; color: #9CA3AF; }
+    .svc-table input[type=number] { width: 110px; padding: 5px 8px; border: 1px solid #D1D5DB; border-radius: 5px; font-size: .78rem; text-align: right; background: #FAFAFA; }
+    .svc-table input[type=number]:focus { outline: none; border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.1); background: #fff; }
+    .svc-table .incr-credits { font-weight: 700; color: #059669; text-align: right; }
+    .svc-table .incr-credits.zero { color: #D1D5DB; font-weight: 400; }
+    .svc-table .rate-note { font-size: .65rem; color: #9CA3AF; }
+    .svc-table .highlight-row td { background: #F0FDF4; }
+
+    /* BUTTONS */
+    .btn { padding: 10px 22px; border: none; border-radius: 8px; font-size: .83rem; font-weight: 700; cursor: pointer; transition: all .15s; }
+    .btn-primary { background: #0057A8; color: #fff; }
+    .btn-primary:hover { background: #004A90; }
+    .btn-secondary { background: #F1F5F9; color: #374151; border: 1px solid #E2E8F0; }
+    .btn-secondary:hover { background: #E2E8F0; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-row { display: flex; gap: 10px; align-items: center; margin-top: 24px; flex-wrap: wrap; }
+
+    /* RESULTS */
+    .results-grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .results-grid { grid-template-columns: 1fr; } }
+
+    .tshirt-card { border-radius: 14px; padding: 22px; text-align: center; margin-bottom: 16px; }
+    .tshirt-card.size-s { background: linear-gradient(135deg,#059669,#047857); }
+    .tshirt-card.size-m { background: linear-gradient(135deg,#F59E0B,#D97706); }
+    .tshirt-card.size-l { background: linear-gradient(135deg,#EF4444,#DC2626); }
+    .tshirt-card.size-xl { background: linear-gradient(135deg,#7C3AED,#5B21B6); }
+    .ts-label { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.75); margin-bottom: 6px; }
+    .ts-size { font-size: 3.5rem; font-weight: 900; color: #fff; line-height: 1; }
+    .ts-size-label { font-size: 1rem; font-weight: 700; color: rgba(255,255,255,.85); margin-top: 4px; }
+    .ts-pct { font-size: .83rem; color: rgba(255,255,255,.75); margin-top: 8px; }
+    .ts-credits { font-size: 1.3rem; font-weight: 800; color: #fff; margin-top: 4px; }
+    .ts-sub { font-size: .75rem; color: rgba(255,255,255,.65); margin-top: 2px; }
+
+    .metric-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 16px 18px; margin-bottom: 14px; }
+    .metric-card .mc-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #9CA3AF; margin-bottom: 10px; }
+    .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #F1F5F9; }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-label { font-size: .78rem; color: #374151; }
+    .metric-val { font-size: .82rem; font-weight: 700; color: #1B2A4A; }
+    .metric-val.green { color: #059669; }
+    .metric-val.red { color: #EF4444; }
+    .metric-val.amber { color: #F59E0B; }
+    .metric-val.blue { color: #0057A8; }
+
+    .service-breakdown { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; margin-bottom: 14px; }
+    .sb-header { background: #059669; color: #fff; padding: 11px 18px; font-size: .82rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .sb-body { padding: 0; }
+    .sb-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 18px; border-bottom: 1px solid #F1F5F9; }
+    .sb-row:last-child { border-bottom: none; }
+    .sb-row:hover { background: #F8FAFC; }
+    .sb-name { font-size: .78rem; font-weight: 600; color: #1B2A4A; }
+    .sb-unit { font-size: .65rem; color: #9CA3AF; margin-top: 1px; }
+    .sb-credits { font-size: .8rem; font-weight: 700; color: #059669; }
+    .sb-credits.zero { color: #D1D5DB; font-weight: 400; }
+
+    /* DEPLETION CHART */
+    .chart-panel { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px; margin-bottom: 14px; }
+    .chart-panel .cp-title { font-size: .82rem; font-weight: 700; color: #1B2A4A; margin-bottom: 6px; }
+    .cp-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
+    .cp-tog-btn { padding: 5px 14px; border-radius: 6px; border: 1px solid #D1D5DB; font-size: .75rem; font-weight: 600; cursor: pointer; background: #fff; color: #6B7280; transition: all .15s; }
+    .cp-tog-btn.active { background: #1B2A4A; color: #fff; border-color: #1B2A4A; }
+
+    /* GOVERNANCE */
+    .gov-panel { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; margin-bottom: 14px; }
+    .gov-header { background: #0F172A; color: #fff; padding: 12px 18px; font-size: .82rem; font-weight: 700; cursor: pointer; user-select: none; display: flex; justify-content: space-between; align-items: center; }
+    .gov-header .toggle-arrow { font-size: .75rem; transition: transform .2s; }
+    .gov-header.open .toggle-arrow { transform: rotate(180deg); }
+    .gov-body { display: none; padding: 18px; }
+    .gov-body.open { display: block; }
+    .gov-section { margin-bottom: 18px; }
+    .gov-section:last-child { margin-bottom: 0; }
+    .gov-section-title { font-size: .75rem; font-weight: 700; color: #1B2A4A; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 2px solid #E5E7EB; padding-bottom: 4px; }
+    .gov-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .gov-list li { display: flex; gap: 8px; font-size: .8rem; color: #374151; line-height: 1.45; }
+    .gov-list .bullet { flex-shrink: 0; width: 16px; text-align: center; }
+    .alert-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 8px; }
+    .alert-item { border-radius: 8px; padding: 10px 12px; text-align: center; }
+    .alert-item.yellow { background: #FFFBEB; border: 1px solid #FDE68A; }
+    .alert-item.orange { background: #FFF7ED; border: 1px solid #FED7AA; }
+    .alert-item.red    { background: #FEF2F2; border: 1px solid #FECACA; }
+    .alert-item .alert-pct { font-size: 1.3rem; font-weight: 900; }
+    .alert-item.yellow .alert-pct { color: #D97706; }
+    .alert-item.orange .alert-pct { color: #EA580C; }
+    .alert-item.red    .alert-pct { color: #DC2626; }
+    .alert-item .alert-action { font-size: .68rem; color: #6B7280; margin-top: 3px; line-height: 1.4; }
+
+    /* NOTICE BOXES */
+    .info-box  { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px 14px; font-size: .75rem; color: #1D4ED8; line-height: 1.5; margin-bottom: 14px; }
+    .warn-box  { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 14px; font-size: .75rem; color: #92400E; line-height: 1.5; margin-bottom: 14px; }
+    .success-box { background: #ECFDF5; border: 1px solid #6EE7B7; border-radius: 8px; padding: 10px 14px; font-size: .75rem; color: #065F46; line-height: 1.5; margin-bottom: 14px; }
+
+    /* DISCLAIMER */
+    .disclaimer { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 14px; font-size: .72rem; color: #92400E; line-height: 1.5; margin-top: 8px; }
+
+    /* PRINT */
+    .pdf-header { display: none; }
+    @media print {
+      .site-header, .wizard-nav, .btn-row, .step-tab { display: none !important; }
+      .panels-wrap { padding: 0; }
+      .panel { display: block !important; border: none; box-shadow: none; }
+      .pdf-header { display: block !important; background: #1B2A4A; color: #fff; padding: 16px 24px; margin-bottom: 20px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pdf-header h1 { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 3px; }
+      .pdf-header .pdf-sub { font-size: .8rem; color: #94A3B8; }
+    }
+
+    /* MISC */
+    .tag { display: inline-block; font-size: .62rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; }
+    .tag-green  { background: #DCFCE7; color: #166534; }
+    .tag-amber  { background: #FEF9C3; color: #854D0E; }
+    .tag-red    { background: #FEE2E2; color: #991B1B; }
+    .tag-blue   { background: #DBEAFE; color: #1D4ED8; }
+    .tag-purple { background: #EDE9FE; color: #6D28D9; }
+
+    .incr-note { font-size: .72rem; font-weight: 600; color: #059669; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 5px; padding: 3px 8px; display: inline-block; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="pdf-header">
+  <h1>Incremental Use Case — Credit Consumption Estimate</h1>
+  <div class="pdf-sub">Agentforce &amp; Data 360 · <span id="pdf-date"></span></div>
+  <div style="margin-top:5px;font-size:.68rem;font-weight:700;letter-spacing:.08em;color:#FCA5A5;text-transform:uppercase;">Confidential — For Internal Use Only</div>
+</div>
+<script>document.getElementById('pdf-date').textContent = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});</script>
+
+<header class="site-header">
+  <div class="header-text">
+    <h1>Incremental Use Case Calculator</h1>
+    <div class="sub">Directional credit estimate for net-new use cases · t-shirt sizing · depletion impact</div>
+    <div class="header-conf">Confidential — For Internal Use Only</div>
+  </div>
+  <div class="header-badges">
+    <span class="hbadge hbadge-sf">Agentforce &amp; Data 360</span>
+    <span class="hbadge hbadge-inc">Incremental Estimator</span>
+  </div>
+</header>
+
+<!-- WIZARD TABS -->
+<div class="wizard-nav" id="wizard-nav">
+  <div class="step-tab active" id="tab-1" onclick="goStep(1)">
+    <div class="step-num">1</div>
+    <div class="step-label">Contract &amp; Baseline<div class="step-sublabel">Credits remaining, burn rate</div></div>
+  </div>
+  <div class="step-tab" id="tab-2" onclick="goStep(2)">
+    <div class="step-num">2</div>
+    <div class="step-label">Use Case Intake<div class="step-sublabel">Description, files, dimensions</div></div>
+  </div>
+  <div class="step-tab" id="tab-3" onclick="goStep(3)">
+    <div class="step-num">3</div>
+    <div class="step-label">Volume Inputs<div class="step-sublabel">Per-service volume estimates</div></div>
+  </div>
+  <div class="step-tab" id="tab-4" onclick="goStep(4)">
+    <div class="step-num">4</div>
+    <div class="step-label">Results &amp; Governance<div class="step-sublabel">T-shirt size, depletion, alerts</div></div>
+  </div>
+</div>
+
+<div class="panels-wrap">
+
+<!-- ======================== STEP 1: CONTRACT & BASELINE ======================== -->
+<div class="panel active" id="panel-1">
+  <div class="section-title">Contract &amp; Baseline Setup</div>
+  <div class="section-sub">Tell us about the customer's contract type and current consumption. This grounds the incremental estimate in their actual burn rate and depletion timeline.</div>
+
+  <!-- Contract Type -->
+  <div style="font-size:.75rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Contract Type</div>
+  <div class="contract-grid">
+    <label class="ct-option selected" id="ct-legacy">
+      <input type="radio" name="contract" value="legacy" checked onchange="onContractChange()" />
+      <div class="ct-name">Legacy D360</div>
+      <div class="ct-desc">Fixed pool, flat rate card, credits expire at EoC</div>
+    </label>
+    <label class="ct-option" id="ct-std-flex">
+      <input type="radio" name="contract" value="std-flex" onchange="onContractChange()" />
+      <div class="ct-name">Standard Flex</div>
+      <div class="ct-desc">Fixed pool, tiered rates (Apr 2026), overage billed at contracted rate</div>
+    </label>
+    <label class="ct-option" id="ct-velocity-aela">
+      <input type="radio" name="contract" value="velocity-aela" onchange="onContractChange()" />
+      <div class="ct-name">Velocity AELA</div>
+      <div class="ct-desc">Unlimited (excl. RT/Streaming), max 2 yrs, GFE-driven renewal</div>
+    </label>
+    <label class="ct-option" id="ct-strategic-aela">
+      <input type="radio" name="contract" value="strategic-aela" onchange="onContractChange()" />
+      <div class="ct-name">Strategic AELA</div>
+      <div class="ct-desc">Broadest unlimited — AF + Data 360 + MuleSoft + seats, 2–5 yrs</div>
+    </label>
+    <label class="ct-option" id="ct-sela">
+      <input type="radio" name="contract" value="sela" onchange="onContractChange()" />
+      <div class="ct-name">SELA</div>
+      <div class="ct-desc">Bespoke enterprise contract; capped or unlimited SKUs; negotiated terms</div>
+    </label>
+  </div>
+
+  <!-- Contract-specific notices -->
+  <div id="velocity-aela-note" style="display:none;" class="warn-box">
+    <strong>Velocity AELA:</strong> Unlimited Flex Credits + Data 360 batch/CDP meters — but <strong>Real-Time Pipeline and Streaming meters are contractually excluded</strong>. Adding real-time or streaming volumes to this use case will incur separate metered costs outside this contract. Also monitor consumption vs. the Good Faith Estimate (GFE) — this is the invisible ceiling that drives the renewal conversation.
+  </div>
+  <div id="strategic-aela-note" style="display:none;" class="info-box">
+    <strong>Strategic AELA:</strong> Broadest unlimited scope — includes AF, Data 360, MuleSoft, Informatica, and seat licenses. No depletion risk. The incremental estimate shows GFE burn impact for renewal planning.
+  </div>
+  <div id="sela-note" style="display:none;" class="info-box">
+    <strong>SELA:</strong> Bespoke contract — terms are fully negotiated. Check whether this org has capped or unlimited credit SKUs. Streaming/RT metering depends on deal scope.
+  </div>
+
+  <!-- GFE field — visible for AELA contracts -->
+  <div id="gfe-field" style="display:none;margin-top:12px;">
+    <div class="field-grid-2">
+      <div class="field">
+        <label>Good Faith Estimate (GFE) — Annual Credits</label>
+        <input type="number" id="gfe-annual" min="0" step="1000000" placeholder="e.g. 3200000000" oninput="calcStep1()" />
+        <div class="hint info">The GFE is the invisible ceiling used at renewal. Track actual burn vs. GFE from Day 1.</div>
+      </div>
+      <div class="field">
+        <label>GFE % Consumed (auto-calculated)</label>
+        <input type="text" id="gfe-pct" readonly style="background:#F1F5F9;color:#6B7280;cursor:default;" placeholder="—" />
+        <div class="hint">Annualized burn ÷ GFE</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- Customer Info -->
+  <div class="section-title" style="margin-bottom:12px;">Customer Info</div>
+  <div class="field-grid-3" style="margin-bottom:20px;">
+    <div class="field">
+      <label>Customer Name</label>
+      <input type="text" id="customer-name" placeholder="e.g. Northwell Health" />
+    </div>
+    <div class="field">
+      <label>Use Case Name</label>
+      <input type="text" id="uc-name" placeholder="e.g. N2N Service Prediction" />
+    </div>
+    <div class="field">
+      <label>Report Date</label>
+      <input type="date" id="report-date" />
+    </div>
+  </div>
+
+  <!-- Entitlement & Credits -->
+  <div class="section-title" style="margin-bottom:12px;">Credits &amp; Entitlement</div>
+  <div class="field-grid-4" style="margin-bottom:20px;" id="credit-fields">
+    <div class="field">
+      <label>Total Entitlement</label>
+      <input type="number" id="total-entitlement" min="0" step="1000000" placeholder="e.g. 8000000000" oninput="calcStep1()" />
+      <div class="hint">Total credits in contract (15-digit Salesforce ID format ok)</div>
+    </div>
+    <div class="field">
+      <label>Credits Remaining</label>
+      <input type="number" id="credits-remaining" min="0" step="1000000" placeholder="e.g. 5035537946" oninput="calcStep1()" />
+      <div class="hint">From Digital Wallet as of today</div>
+    </div>
+    <div class="field">
+      <label>As Of Date</label>
+      <input type="date" id="as-of-date" oninput="calcStep1()" />
+      <div class="hint">Date the remaining balance was pulled</div>
+    </div>
+    <div class="field">
+      <label>Contract End Date</label>
+      <input type="date" id="contract-end" oninput="calcStep1()" />
+    </div>
+  </div>
+
+  <!-- Baseline Monthly Burn -->
+  <div class="section-title" style="margin-bottom:4px;">Current Monthly Baseline Burn</div>
+  <div class="section-sub">Enter the average monthly credit consumption across all services. You can paste from Digital Wallet or enter totals manually.</div>
+
+  <div class="paste-card" style="margin-bottom:16px;">
+    <h4>Option A — Paste from Digital Wallet (tab-separated)</h4>
+    <div class="field" style="margin-bottom:8px;">
+      <textarea id="baseline-paste" placeholder="Paste tab-separated rows from your billing export:&#10;&#10;Service Name [tab] Units Processed&#10;&#10;Example:&#10;Batch Data Pipeline	241725.79&#10;Batch Profile Unification	243.12&#10;Data Segmentation	17384.45&#10;Data Queries	655625.50&#10;&#10;Service names matched flexibly." oninput="parseBaselinePaste()" style="height:120px;"></textarea>
+    </div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+      <div class="field" style="flex:0 0 180px;">
+        <label>Period Start</label>
+        <input type="date" id="bl-date-start" oninput="parseBaselinePaste()" />
+      </div>
+      <div class="field" style="flex:0 0 180px;">
+        <label>Period End</label>
+        <input type="date" id="bl-date-end" oninput="parseBaselinePaste()" />
+      </div>
+      <div id="bl-scale-note" style="font-size:.72rem;color:#0057A8;font-weight:600;margin-top:16px;"></div>
+    </div>
+    <div id="bl-parse-msg" style="font-size:.75rem;color:#6B7280;margin-top:8px;"></div>
+  </div>
+
+  <div class="paste-card">
+    <h4>Option B — Enter monthly baseline manually</h4>
+    <div class="field-grid-4">
+      <div class="field"><label>Prod Monthly (all services)</label><input type="number" id="bl-prod-total" min="0" placeholder="0" oninput="calcStep1()" /><div class="hint">Total prod credits/mo</div></div>
+      <div class="field"><label>Sandbox Monthly</label><input type="number" id="bl-sandbox-total" min="0" placeholder="0" oninput="calcStep1()" /><div class="hint">Total sandbox credits/mo</div></div>
+      <div class="field"><label>Agentforce Monthly</label><input type="number" id="bl-af-total" min="0" placeholder="0" oninput="calcStep1()" /><div class="hint">If applicable</div></div>
+      <div class="field"><label>Other Monthly</label><input type="number" id="bl-other-total" min="0" placeholder="0" oninput="calcStep1()" /></div>
+    </div>
+  </div>
+
+  <!-- Step 1 Derived Metrics -->
+  <div id="step1-metrics" style="margin-top:20px;display:none;">
+    <div class="success-box" id="step1-summary"></div>
+    <div class="field-grid-3" style="margin-top:14px;">
+      <div class="metric-card">
+        <div class="mc-title">Current Monthly Burn</div>
+        <div class="metric-row"><span class="metric-label">Baseline</span><span class="metric-val blue" id="m-monthly-burn">—</span></div>
+        <div class="metric-row"><span class="metric-label">Annualized</span><span class="metric-val" id="m-annual-burn">—</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-title">Depletion Runway</div>
+        <div class="metric-row"><span class="metric-label">Run-out date</span><span class="metric-val" id="m-runout">—</span></div>
+        <div class="metric-row"><span class="metric-label">Days to EoC</span><span class="metric-val" id="m-days-to-eoc">—</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-title">Entitlement Used</div>
+        <div class="metric-row"><span class="metric-label">% consumed</span><span class="metric-val" id="m-pct-used">—</span></div>
+        <div class="metric-row"><span class="metric-label">Credits left</span><span class="metric-val" id="m-credits-left">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="goStep(2)">Next: Describe Use Case →</button>
+  </div>
+</div>
+
+<!-- ======================== STEP 2: USE CASE INTAKE ======================== -->
+<div class="panel" id="panel-2">
+  <div class="section-title">Use Case Intake</div>
+  <div class="section-sub">Describe the new use case. Paste a description, upload architecture diagrams or blueprints, and answer guided dimension questions. The more context you provide, the better the estimate.</div>
+
+  <!-- Text description -->
+  <div class="field" style="margin-bottom:20px;">
+    <label>Use Case Description</label>
+    <textarea id="uc-description" placeholder="Paste a use case description, blueprint summary, or architect notes here.&#10;&#10;Example:&#10;'N2N Service Prediction: score newly acquired patients and predict their most likely next service line. Runs a batch inference model on all new patient records daily (est. 20K records/day). Requires profile unification, data pipeline ingestion, and batch activation to downstream systems.'" style="height:140px;" oninput="analyzeDimensions()"></textarea>
+    <div class="hint">Supports free text, bullet points, or pasted content from a blueprint or email thread.</div>
+  </div>
+
+  <!-- File upload -->
+  <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+    <input type="file" id="file-input" multiple accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.svg" onchange="onFileSelect(event)" />
+    <div class="uz-icon">📎</div>
+    <div class="uz-main">Click to upload or drag and drop files</div>
+    <div class="uz-sub">Supports: .txt, .md, .csv, .json, .pdf (text-based), images (displayed as reference)<br>PDF and image content is displayed for reference — paste key text into the description field above for best results.</div>
+  </div>
+  <div class="file-list" id="file-list"></div>
+
+  <hr class="divider" />
+
+  <!-- Dimension questions -->
+  <div class="section-title" style="margin-bottom:4px;">Dimension Questions</div>
+  <div class="section-sub">Answer these to help calibrate the volume estimates. Questions adapt based on your description. Unanswered questions default to a conservative middle estimate.</div>
+
+  <div id="dimension-blocks">
+    <!-- Profile Unification -->
+    <div class="dim-block" id="dim-unif">
+      <div class="dim-label">Profile Unification</div>
+      <div class="dim-q">How many unified profiles (records) will this use case add or process?</div>
+      <div class="dim-opts" id="dim-unif-size">
+        <div class="dim-opt" onclick="selectDim('dim-unif-size', this, 'small')">Small (&lt;1M profiles)</div>
+        <div class="dim-opt" onclick="selectDim('dim-unif-size', this, 'medium')">Medium (1–10M profiles)</div>
+        <div class="dim-opt selected" onclick="selectDim('dim-unif-size', this, 'large')">Large (10–100M profiles)</div>
+        <div class="dim-opt" onclick="selectDim('dim-unif-size', this, 'xl')">XL (&gt;100M profiles)</div>
+      </div>
+      <div class="dim-q" style="margin-top:12px;">How often will unification run?</div>
+      <div class="dim-opts" id="dim-unif-freq">
+        <div class="dim-opt" onclick="selectDim('dim-unif-freq', this, 'daily')">Daily</div>
+        <div class="dim-opt selected" onclick="selectDim('dim-unif-freq', this, 'weekly')">Weekly</div>
+        <div class="dim-opt" onclick="selectDim('dim-unif-freq', this, 'monthly')">Monthly</div>
+        <div class="dim-opt" onclick="selectDim('dim-unif-freq', this, 'multiple-daily')">Multiple/day</div>
+      </div>
+    </div>
+
+    <!-- Data Pipeline / Ingestion -->
+    <div class="dim-block" id="dim-pipeline">
+      <div class="dim-label">Data Ingestion / Pipeline</div>
+      <div class="dim-q">How many rows of new data will be ingested per month for this use case?</div>
+      <div class="dim-opts" id="dim-pipeline-vol">
+        <div class="dim-opt" onclick="selectDim('dim-pipeline-vol', this, 'small')">Small (&lt;10M rows/mo)</div>
+        <div class="dim-opt selected" onclick="selectDim('dim-pipeline-vol', this, 'medium')">Medium (10–100M rows/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-pipeline-vol', this, 'large')">Large (100M–1B rows/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-pipeline-vol', this, 'xl')">XL (&gt;1B rows/mo)</div>
+      </div>
+    </div>
+
+    <!-- Queries / Segmentation -->
+    <div class="dim-block" id="dim-queries">
+      <div class="dim-label">Queries &amp; Segmentation</div>
+      <div class="dim-q">Will this use case run queries or audience segmentation? If so, what scale?</div>
+      <div class="dim-opts" id="dim-query-vol">
+        <div class="dim-opt" onclick="selectDim('dim-query-vol', this, 'none')">None / minimal</div>
+        <div class="dim-opt selected" onclick="selectDim('dim-query-vol', this, 'light')">Light (&lt;1B rows/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-query-vol', this, 'medium')">Medium (1–10B rows/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-query-vol', this, 'heavy')">Heavy (&gt;10B rows/mo)</div>
+      </div>
+    </div>
+
+    <!-- Activation -->
+    <div class="dim-block" id="dim-activation">
+      <div class="dim-label">Activation</div>
+      <div class="dim-q">Will scores/predictions be activated to downstream systems (batch)?</div>
+      <div class="dim-opts" id="dim-act-vol">
+        <div class="dim-opt" onclick="selectDim('dim-act-vol', this, 'none')">No activation</div>
+        <div class="dim-opt selected" onclick="selectDim('dim-act-vol', this, 'small')">Small (&lt;10M rows/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-act-vol', this, 'medium')">Medium (10–100M rows/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-act-vol', this, 'large')">Large (&gt;100M rows/mo)</div>
+      </div>
+    </div>
+
+    <!-- Agentforce / Inferences -->
+    <div class="dim-block" id="dim-agentforce">
+      <div class="dim-label">Agentforce / AI Inferences</div>
+      <div class="dim-q">Does this use case involve Agentforce actions, LLM calls, or model inferences?</div>
+      <div class="dim-opts" id="dim-af-vol">
+        <div class="dim-opt selected" onclick="selectDim('dim-af-vol', this, 'none')">No / Not applicable</div>
+        <div class="dim-opt" onclick="selectDim('dim-af-vol', this, 'small')">Small (&lt;100K actions/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-af-vol', this, 'medium')">Medium (100K–1M actions/mo)</div>
+        <div class="dim-opt" onclick="selectDim('dim-af-vol', this, 'large')">Large (&gt;1M actions/mo)</div>
+      </div>
+      <div class="dim-q" style="margin-top:12px;" id="af-type-q">Is this employee-facing (typically unmetered) or customer-facing (metered)?</div>
+      <div class="dim-opts" id="dim-af-type">
+        <div class="dim-opt selected" onclick="selectDim('dim-af-type', this, 'employee')">Employee / Internal</div>
+        <div class="dim-opt" onclick="selectDim('dim-af-type', this, 'customer')">Customer / External</div>
+        <div class="dim-opt" onclick="selectDim('dim-af-type', this, 'automated')">Automated / System</div>
+      </div>
+    </div>
+
+    <!-- Growth -->
+    <div class="dim-block" id="dim-growth">
+      <div class="dim-label">Growth Assumption</div>
+      <div class="dim-q">What is the anticipated traffic / volume growth in Year 1?</div>
+      <div class="dim-opts" id="dim-growth-rate">
+        <div class="dim-opt" onclick="selectDim('dim-growth-rate', this, 'flat')">Flat (no growth)</div>
+        <div class="dim-opt selected" onclick="selectDim('dim-growth-rate', this, 'moderate')">Moderate (1–2× baseline)</div>
+        <div class="dim-opt" onclick="selectDim('dim-growth-rate', this, 'high')">High (2–3× baseline)</div>
+        <div class="dim-opt" onclick="selectDim('dim-growth-rate', this, 'hyper')">Hyper (&gt;3× baseline)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+    <button class="btn btn-primary" onclick="prefillVolumes(); goStep(3)">Pre-fill Volumes &amp; Continue →</button>
+  </div>
+</div>
+
+<!-- ======================== STEP 3: VOLUME INPUTS ======================== -->
+<div class="panel" id="panel-3">
+  <div class="section-title">Service Volume Inputs — Incremental Only</div>
+  <div class="section-sub">Enter the <strong>net-new</strong> monthly volumes that this use case will add. These are pre-filled based on your dimension answers — adjust as needed. Volumes below are additive on top of your baseline.</div>
+
+  <div class="incr-note">All volumes are incremental (additional) — not total. Enter 0 for services this use case does not touch.</div>
+
+  <div class="field-grid-2" style="margin-bottom:16px;">
+    <div class="field">
+      <label>Rate Card</label>
+      <select id="rate-card-select" onchange="calcStep3()">
+        <option value="flex">Flex Credits (Apr 2026, tiered)</option>
+        <option value="legacy">Legacy D360 (flat rates)</option>
+      </select>
+      <div class="hint">Auto-set from contract type. Change to compare.</div>
+    </div>
+    <div class="field">
+      <label>Environment</label>
+      <select id="env-select" onchange="onEnvChange()">
+        <option value="prod">Production</option>
+        <option value="sandbox">Sandbox (flat rates, no tiers)</option>
+        <option value="both">Both (prod + 20% sandbox cap + 20% growth buffer)</option>
+      </select>
+      <div class="hint" id="env-hint">Production volumes only.</div>
+    </div>
+  </div>
+  <div id="sandbox-rule-note" style="display:none;" class="info-box" style="margin-bottom:14px;">
+    <strong>Sandbox governance rule:</strong> Sandbox testing volumes are capped at <strong>20% of production data</strong> with an additional <strong>20% growth buffer</strong> applied. Combined estimate = prod credits + (prod × 20% × sandbox rates) × 1.2.
+  </div>
+
+  <div class="svc-table-wrap">
+    <table class="svc-table">
+      <thead>
+        <tr>
+          <th style="width:40%;">Service</th>
+          <th style="width:18%;">Monthly Volume</th>
+          <th style="width:12%;">Unit</th>
+          <th class="green" style="width:18%;text-align:right;">Incr. Credits/mo</th>
+          <th style="width:12%;">Rate</th>
+        </tr>
+      </thead>
+      <tbody id="svc-table-body">
+        <!-- Populated by JS -->
+      </tbody>
+      <tfoot>
+        <tr style="background:#F0FDF4;font-weight:700;">
+          <td colspan="3" style="padding:10px 12px;font-size:.82rem;color:#059669;">TOTAL INCREMENTAL (monthly)</td>
+          <td style="padding:10px 12px;text-align:right;font-size:.95rem;font-weight:800;color:#059669;" id="total-incr-monthly">0</td>
+          <td></td>
+        </tr>
+        <tr style="background:#F8FAFC;">
+          <td colspan="3" style="padding:8px 12px;font-size:.78rem;color:#6B7280;">Annualized (×12)</td>
+          <td style="padding:8px 12px;text-align:right;font-size:.82rem;font-weight:700;color:#059669;" id="total-incr-annual">0</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="warn-box" style="margin-top:14px;">
+    <strong>Note:</strong> This is a directional estimate. Actual consumption depends on data model, run frequency, filter complexity, and traffic patterns. Use as input to a governance conversation, not a billing commitment.
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+    <button class="btn btn-success" onclick="calcResults(); goStep(4)">Calculate Results →</button>
+  </div>
+</div>
+
+<!-- ======================== STEP 4: RESULTS ======================== -->
+<div class="panel" id="panel-4">
+  <div id="results-customer-header" style="margin-bottom:20px;"></div>
+
+  <div class="results-grid">
+    <!-- Left: T-shirt + metrics -->
+    <div>
+      <div class="tshirt-card size-m" id="tshirt-card">
+        <div class="ts-label">Incremental Size Estimate</div>
+        <div class="ts-size" id="ts-size">M</div>
+        <div class="ts-size-label" id="ts-size-label">Medium</div>
+        <div class="ts-credits" id="ts-credits">—</div>
+        <div class="ts-sub">additional credits / month</div>
+        <div class="ts-pct" id="ts-pct">—% of current monthly baseline</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="mc-title">Consumption Impact</div>
+        <div class="metric-row"><span class="metric-label">Incremental / month</span><span class="metric-val green" id="r-incr-mo">—</span></div>
+        <div class="metric-row"><span class="metric-label">Incremental / 12 months</span><span class="metric-val green" id="r-incr-12mo">—</span></div>
+        <div class="metric-row"><span class="metric-label">Baseline / month</span><span class="metric-val blue" id="r-base-mo">—</span></div>
+        <div class="metric-row"><span class="metric-label">Total (Base + Use Case) / mo</span><span class="metric-val" id="r-total-mo">—</span></div>
+        <div class="metric-row"><span class="metric-label">% increase over baseline</span><span class="metric-val" id="r-pct-inc">—</span></div>
+        <div class="metric-row" id="r-gfe-row" style="display:none;"><span class="metric-label">Annualized burn vs. GFE</span><span class="metric-val" id="r-gfe-pct">—</span></div>
+      </div>
+
+      <div class="metric-card" id="depletion-metrics">
+        <div class="mc-title">Depletion Timeline</div>
+        <div class="metric-row"><span class="metric-label">Baseline run-out</span><span class="metric-val" id="r-runout-base">—</span></div>
+        <div class="metric-row"><span class="metric-label">With use case</span><span class="metric-val red" id="r-runout-inc">—</span></div>
+        <div class="metric-row"><span class="metric-label">Runway shortened by</span><span class="metric-val red" id="r-runway-delta">—</span></div>
+        <div class="metric-row"><span class="metric-label">Contract end date</span><span class="metric-val" id="r-eoc">—</span></div>
+      </div>
+    </div>
+
+    <!-- Right: Charts + breakdown -->
+    <div>
+      <!-- Depletion Chart -->
+      <div class="chart-panel">
+        <div class="cp-title">Credit Depletion Forecast</div>
+        <div class="cp-toggle">
+          <button class="cp-tog-btn active" id="tog-baseline" onclick="toggleDepChart('baseline')">Baseline Only</button>
+          <button class="cp-tog-btn" id="tog-with-uc" onclick="toggleDepChart('with-uc')">With Use Case</button>
+          <button class="cp-tog-btn" id="tog-both" onclick="toggleDepChart('both')">Both</button>
+        </div>
+        <canvas id="depletionChart" height="200"></canvas>
+      </div>
+
+      <!-- Service breakdown -->
+      <div class="service-breakdown">
+        <div class="sb-header">
+          <span>Service Breakdown — Incremental Credits</span>
+          <span id="sb-total-badge" class="tag tag-green">—</span>
+        </div>
+        <div class="sb-body" id="sb-body">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Bar chart -->
+      <div class="chart-panel">
+        <div class="cp-title">Baseline vs. Incremental — Monthly Credits</div>
+        <canvas id="impactChart" height="140"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Governance Panel -->
+  <div class="gov-panel" style="margin-top:20px;">
+    <div class="gov-header" id="gov-toggle" onclick="toggleGov()">
+      Consumption Governance Guidance
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="gov-body" id="gov-body">
+      <div class="gov-section">
+        <div class="gov-section-title">Digital Wallet Alert Thresholds</div>
+        <div class="info-box" style="margin-bottom:12px;">Configure alerts in Digital Wallet to notify your team before credits are exhausted. Recommended thresholds based on Northwell best practice:</div>
+        <div class="alert-grid">
+          <div class="alert-item yellow">
+            <div class="alert-pct">75%</div>
+            <div class="alert-action">Planning alert — review burn rate, assess upcoming use cases</div>
+          </div>
+          <div class="alert-item orange">
+            <div class="alert-pct">90%</div>
+            <div class="alert-action">Executive escalation — credit top-up or traffic scaling review</div>
+          </div>
+          <div class="alert-item red">
+            <div class="alert-pct">100%</div>
+            <div class="alert-action">Critical — service interruption risk, immediate action required</div>
+          </div>
+        </div>
+        <div id="gov-alert-status" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="gov-section">
+        <div class="gov-section-title">Technical Ownership</div>
+        <ul class="gov-list">
+          <li><span class="bullet">■</span><span><strong>System Admin (WII):</strong> Responsible for Identity Resolution rule optimization and Digital Wallet alerting</span></li>
+          <li><span class="bullet">■</span><span><strong>Profile Unification:</strong> Cap sandbox testing to max 20% of total data — sandbox Profile Unification at scale can consume disproportionate credits</span></li>
+          <li><span class="bullet">■</span><span><strong>Pipelines &amp; Test Data:</strong> Cap pipeline test data to max 20% of production volume; schedule batch jobs during off-peak windows</span></li>
+          <li><span class="bullet">■</span><span><strong>Weekly/Monthly Review:</strong> Review Digital Wallet usage weekly to catch anomalies before they compound</span></li>
+        </ul>
+      </div>
+
+      <div class="gov-section">
+        <div class="gov-section-title">Financial Stewardship</div>
+        <ul class="gov-list">
+          <li><span class="bullet">■</span><span><strong>Executive Leadership:</strong> Monthly audit of credit consumption vs. Service Line ROI benchmarks</span></li>
+          <li><span class="bullet">■</span><span><strong>Traffic Scaling Sign-off:</strong> Require executive sign-off before triggering traffic scaling that significantly increases credit burn (e.g., Profile Unification from weekly → daily cadence)</span></li>
+          <li><span class="bullet">■</span><span><strong>Use Case Approval:</strong> New use cases above <span class="tag tag-amber">M / 25% of baseline</span> should require governance approval before enablement</span></li>
+        </ul>
+      </div>
+
+      <div class="gov-section">
+        <div class="gov-section-title">Operational Rigor</div>
+        <ul class="gov-list">
+          <li><span class="bullet">■</span><span><strong>Governance Protocol:</strong> Standardized alerts at 75%, 90%, and 100% of entitlement — configure in Tableau OOTB Dashboards for real-time visibility</span></li>
+          <li><span class="bullet">■</span><span><strong>Tableau Dashboards:</strong> Use Salesforce-provided OOTB dashboards for real-time consumption visibility across all org types</span></li>
+          <li><span class="bullet">■</span><span><strong>Sandbox Cap:</strong> Regularly audit sandbox vs. production credit ratio — sandbox should not exceed 20% of total spend unless explicitly justified</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer" style="margin-top:16px;">
+    <strong>Disclaimer:</strong> This estimate is directional only and intended for internal planning purposes. Actual credit consumption will vary based on data model complexity, run frequency, filter selectivity, and traffic growth. Not a binding commitment. For internal use only.
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goStep(3)">← Back</button>
+    <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+    <button class="btn btn-secondary" onclick="resetAll()">Start Over</button>
+  </div>
+</div>
+
+</div><!-- panels-wrap -->
+
+<script>
+// ============================================================
+// RATE CARDS
+// ============================================================
+const D360 = {
+  pipeline: [3500,  2800,  1400,  700],
+  prep:     [40,    32,    16,    8],
+  unstr:    [150,   120,   60,    30],
+  intel:    [600,   480,   240,   120],
+  fed:      [60,    48,    24,    12],
+  unif:     [75000, 60000, 30000, 15000],
+  qry:      [3,     2.4,   1.2,   0.6],
+  seg:      [50,    40,    20,    10],
+  act:      [60,    48,    24,    12],
+  actStream:[1500,  1500,  1500,  1500],
+  rt:       [250000,200000,100000,50000],
+  code:     [40,    32,    16,    8],
+  af:       [20,    20,    20,    20],
+  llmStd:   [4,     4,     4,     4],
+  llmAdv:   [16,    16,    16,    16],
+  stt:      [150,   150,   150,   150],
+};
+const LEGACY_RATES = {
+  pipeline: 2000, prep: 400, unstr: 60, intel: 750, fed: 70,
+  unif: 100000, qry: 2, seg: 20, act: 10, actStream: 1500,
+  rt: 70000, code: 40, af: 20, llmStd: 4, llmAdv: 16, stt: 150,
+};
+const SANDBOX_RATES = {
+  pipeline: 1600, prep: 32, unstr: 60, intel: 480, fed: 56,
+  unif: 80000, qry: 1.6, seg: 40, act: 8, actStream: 1500,
+  rt: 200000, code: 32, af: 20, llmStd: 4, llmAdv: 16, stt: 150,
+};
+const TIERS = [300000, 1500000, 12500000];
+
+function tieredCredits(vol, rates) {
+  if (!vol || vol <= 0) return { credits: 0, tier: 0 };
+  let remaining = vol, total = 0, floor = 0, tier = 0;
+  for (let i = 0; i < rates.length; i++) {
+    const rate = rates[i];
+    const cap = i < TIERS.length ? TIERS[i] : Infinity;
+    const avail = cap - floor;
+    const volCap = avail / rate;
+    if (remaining <= volCap) { total += remaining * rate; tier = i; remaining = 0; break; }
+    total += volCap * rate; remaining -= volCap; floor = cap; tier = i + 1;
+  }
+  if (remaining > 0) total += remaining * rates[rates.length - 1];
+  return { credits: total, tier };
+}
+
+function calcCredits(svcKey, vol, rateCard, env) {
+  if (!vol || vol <= 0) return 0;
+  if (env === 'sandbox') return vol * (SANDBOX_RATES[svcKey] || 0);
+  if (rateCard === 'legacy') return vol * (LEGACY_RATES[svcKey] || 0);
+  return tieredCredits(vol, D360[svcKey] || [0,0,0,0]).credits;
+}
+
+// ============================================================
+// SERVICE DEFINITIONS
+// ============================================================
+const SERVICES = [
+  { key:'pipeline',  name:'Data Pipeline (External/Streaming)', unit:'1M rows/mo',      group:'Ingest & Transform' },
+  { key:'prep',      name:'Data Prep / Transforms',              unit:'1M rows/mo',      group:'Ingest & Transform' },
+  { key:'unstr',     name:'Unstructured Data Processing',        unit:'MB/mo',           group:'Ingest & Transform' },
+  { key:'intel',     name:'Intelligent Processing',              unit:'MB/mo',           group:'Ingest & Transform' },
+  { key:'fed',       name:'Data Federation / Zero-Copy Sharing', unit:'1M rows/mo',      group:'Ingest & Transform' },
+  { key:'unif',      name:'Profile Unification',                 unit:'1M rows × runs/mo', group:'Identity' },
+  { key:'qry',       name:'Data Queries',                        unit:'1M rows/mo',      group:'Queries & Segmentation' },
+  { key:'seg',       name:'Segmentation',                        unit:'1M rows/mo',      group:'Queries & Segmentation' },
+  { key:'act',       name:'Activation (Batch)',                  unit:'1M rows/mo',      group:'Activation' },
+  { key:'actStream', name:'Activation (Streaming)',              unit:'1M rows/mo',      group:'Activation' },
+  { key:'rt',        name:'Sub-Second Real-Time Events',         unit:'1M events/mo',    group:'Real-Time' },
+  { key:'code',      name:'Code Extension / Compute',            unit:'units/mo',        group:'Compute' },
+  { key:'af',        name:'Agentforce Actions',                  unit:'actions/mo',      group:'Agentforce' },
+  { key:'llmStd',    name:'Standard LLM Prompts',                unit:'prompts/mo',      group:'Agentforce' },
+  { key:'llmAdv',    name:'Advanced LLM Prompts',                unit:'prompts/mo',      group:'Agentforce' },
+  { key:'stt',       name:'Speech-to-Text',                      unit:'hours/mo',        group:'Agentforce' },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentStep = 1;
+let depletionChart, impactChart;
+let _depMode = 'baseline';
+let _results = {};
+
+// ============================================================
+// WIZARD NAV
+// ============================================================
+function goStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('panel-' + i).classList.toggle('active', i === n);
+    const tab = document.getElementById('tab-' + i);
+    tab.classList.remove('active', 'done');
+    if (i === n) tab.classList.add('active');
+    else if (i < n) tab.classList.add('done');
+  }
+  currentStep = n;
+  if (n === 3) buildServiceTable();
+  if (n === 4) calcResults();
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// CONTRACT TYPE
+// ============================================================
+const CONTRACT_IDS = ['legacy','std-flex','velocity-aela','strategic-aela','sela'];
+const UNLIMITED_CONTRACTS = ['velocity-aela','strategic-aela'];
+// RT/Streaming excluded for Velocity AELA
+const RT_EXCLUDED_CONTRACTS = ['velocity-aela'];
+
+function onContractChange() {
+  const val = document.querySelector('input[name="contract"]:checked').value;
+  CONTRACT_IDS.forEach(c => document.getElementById('ct-' + c).classList.remove('selected'));
+  document.getElementById('ct-' + val).classList.add('selected');
+
+  // Show/hide contract-specific notices
+  document.getElementById('velocity-aela-note').style.display  = val === 'velocity-aela'  ? 'block' : 'none';
+  document.getElementById('strategic-aela-note').style.display = val === 'strategic-aela' ? 'block' : 'none';
+  document.getElementById('sela-note').style.display           = val === 'sela'            ? 'block' : 'none';
+
+  // Show GFE field for AELA contracts
+  const showGfe = val === 'velocity-aela' || val === 'strategic-aela';
+  document.getElementById('gfe-field').style.display = showGfe ? 'block' : 'none';
+
+  // Sync rate card selector
+  const rcSelect = document.getElementById('rate-card-select');
+  if (rcSelect) rcSelect.value = (val === 'legacy') ? 'legacy' : 'flex';
+
+  // If Velocity AELA, flag RT/Streaming rows in service table if built
+  flagRtExcluded(val);
+  calcStep1();
+}
+
+function flagRtExcluded(val) {
+  const excluded = RT_EXCLUDED_CONTRACTS.includes(val);
+  ['rt','actStream'].forEach(key => {
+    const row = document.getElementById('svc-row-' + key);
+    if (!row) return;
+    const nameCell = row.querySelector('.svc-name');
+    if (!nameCell) return;
+    const existingBadge = nameCell.querySelector('.rt-excl-badge');
+    if (excluded && !existingBadge) {
+      nameCell.insertAdjacentHTML('afterend', '<div class="rt-excl-badge" style="font-size:.65rem;font-weight:700;color:#DC2626;background:#FEE2E2;border:1px solid #FECACA;border-radius:4px;padding:2px 6px;display:inline-block;margin-top:3px;">⚠ Excluded from Velocity AELA — separately metered</div>');
+    } else if (!excluded && existingBadge) {
+      existingBadge.remove();
+    }
+  });
+}
+
+// ============================================================
+// STEP 1 CALC
+// ============================================================
+function getMonthlyBurn() {
+  // If we have a parsed baseline from paste, prefer that
+  if (window._parsedBaselineMo > 0) return window._parsedBaselineMo;
+  const prod  = parseFloat(document.getElementById('bl-prod-total').value) || 0;
+  const sand  = parseFloat(document.getElementById('bl-sandbox-total').value) || 0;
+  const af    = parseFloat(document.getElementById('bl-af-total').value) || 0;
+  const other = parseFloat(document.getElementById('bl-other-total').value) || 0;
+  return prod + sand + af + other;
+}
+
+function calcStep1() {
+  const rem  = parseFloat(document.getElementById('credits-remaining').value) || 0;
+  const ent  = parseFloat(document.getElementById('total-entitlement').value) || 0;
+  const asOf = document.getElementById('as-of-date').value;
+  const eoc  = document.getElementById('contract-end').value;
+  const burn = getMonthlyBurn();
+
+  const metricsDiv = document.getElementById('step1-metrics');
+  if (!rem && !burn) { metricsDiv.style.display = 'none'; return; }
+  metricsDiv.style.display = 'block';
+
+  document.getElementById('m-monthly-burn').textContent = fmt(burn) + ' credits';
+  document.getElementById('m-annual-burn').textContent = fmt(burn * 12) + ' credits';
+  document.getElementById('m-credits-left').textContent = fmt(rem) + ' credits';
+
+  if (ent > 0) {
+    const pctUsed = ((ent - rem) / ent * 100).toFixed(1);
+    const el = document.getElementById('m-pct-used');
+    el.textContent = pctUsed + '%';
+    el.className = 'metric-val ' + (pctUsed > 90 ? 'red' : pctUsed > 75 ? 'amber' : 'green');
+  }
+
+  // GFE tracking for AELA contracts
+  const gfeAnnual = parseFloat(document.getElementById('gfe-annual').value) || 0;
+  const gfePctEl = document.getElementById('gfe-pct');
+  if (gfeAnnual > 0 && burn > 0) {
+    const gfePct = (burn * 12 / gfeAnnual * 100).toFixed(1);
+    gfePctEl.value = gfePct + '% of GFE';
+    gfePctEl.style.color = gfePct > 90 ? '#DC2626' : gfePct > 75 ? '#D97706' : '#059669';
+  } else {
+    gfePctEl.value = '';
+  }
+
+  let runoutDate = null;
+  if (burn > 0 && rem > 0 && asOf) {
+    const asOfD = new Date(asOf + 'T00:00:00');
+    const daysLeft = (rem / burn) * 30.44;
+    runoutDate = new Date(asOfD.getTime() + daysLeft * 86400000);
+    document.getElementById('m-runout').textContent = runoutDate.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const el = document.getElementById('m-runout');
+    if (eoc) {
+      const eocD = new Date(eoc + 'T00:00:00');
+      el.className = 'metric-val ' + (runoutDate < eocD ? 'red' : 'green');
+    }
+  } else {
+    const ro = document.getElementById('m-runout');
+    ro.textContent = '—';
+    ro.className = 'metric-val';
+  }
+
+  if (eoc && asOf) {
+    const daysToEoC = Math.round((new Date(eoc + 'T00:00:00') - new Date(asOf + 'T00:00:00')) / 86400000);
+    document.getElementById('m-days-to-eoc').textContent = daysToEoC + ' days';
+  }
+
+  const summaryEl = document.getElementById('step1-summary');
+  if (burn > 0) {
+    summaryEl.innerHTML = `Monthly baseline: <strong>${fmt(burn)}</strong> credits/mo &nbsp;·&nbsp; Annualized: <strong>${fmt(burn*12)}</strong>/yr &nbsp;·&nbsp; Credits remaining: <strong>${fmt(rem)}</strong>`;
+  } else {
+    summaryEl.innerHTML = `Credits remaining: <strong>${fmt(rem)}</strong>. Enter monthly burn above to see runway.`;
+  }
+}
+
+window._parsedBaselineMo = 0;
+
+// SERVICE_MAP: Digital Wallet name fragments → service keys + rate card
+const BL_SERVICE_MAP = [
+  { frags: ['profile unification','batch profile'], key: 'unif',      scale: false },
+  { frags: ['data pipeline','batch data pipeline'], key: 'pipeline',   scale: true  },
+  { frags: ['prep','transform','data transform'],   key: 'prep',       scale: true  },
+  { frags: ['unstructured'],                        key: 'unstr',      scale: true  },
+  { frags: ['intelligent'],                         key: 'intel',      scale: true  },
+  { frags: ['federation','zero-copy','sharing'],    key: 'fed',        scale: true  },
+  { frags: ['data quer'],                           key: 'qry',        scale: true  },
+  { frags: ['segmentation'],                        key: 'seg',        scale: true  },
+  { frags: ['activation streaming','streaming act'],  key:'actStream',  scale: true  },
+  { frags: ['activation','batch activation'],         key: 'act',       scale: true  },
+  { frags: ['real-time','real time'],                 key: 'rt',        scale: true  },
+  { frags: ['code ext'],                            key: 'code',       scale: true  },
+  { frags: ['inferences','inference'],              key: 'af',         scale: true  },
+];
+
+function parseBaselinePaste() {
+  const raw = document.getElementById('baseline-paste').value.trim();
+  const startStr = document.getElementById('bl-date-start').value;
+  const endStr   = document.getElementById('bl-date-end').value;
+  const msgEl = document.getElementById('bl-parse-msg');
+  const scaleEl = document.getElementById('bl-scale-note');
+
+  if (!raw) { window._parsedBaselineMo = 0; msgEl.textContent = ''; scaleEl.textContent = ''; calcStep1(); return; }
+
+  let scaleFactor = 1;
+  if (startStr && endStr) {
+    const days = (new Date(endStr+'T00:00:00') - new Date(startStr+'T00:00:00')) / 86400000;
+    scaleFactor = days > 0 ? (30.44 / days) : 1;
+    scaleEl.textContent = `Scale factor: ×${scaleFactor.toFixed(2)} (${Math.round(days)}-day period → monthly avg)`;
+  }
+
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  let totalCredits = 0;
+  let matched = 0;
+  const rc = document.querySelector('input[name="contract"]:checked').value === 'legacy' ? 'legacy' : 'flex';
+
+  for (const line of lines) {
+    const parts = line.split(/\t|,/).map(s => s.trim());
+    if (parts.length < 2) continue;
+    const name = parts[0].toLowerCase();
+    const vol  = parseFloat(parts[1].replace(/[^0-9.]/g,'')) || 0;
+    if (!vol) continue;
+
+    for (const entry of BL_SERVICE_MAP) {
+      if (entry.frags.some(f => name.includes(f))) {
+        const scaledVol = entry.scale ? vol * scaleFactor : vol;
+        const credits = calcCredits(entry.key, scaledVol, rc, 'prod');
+        totalCredits += credits;
+        matched++;
+        break;
+      }
+    }
+  }
+
+  window._parsedBaselineMo = totalCredits;
+  msgEl.textContent = matched > 0
+    ? `Matched ${matched} service(s) — estimated monthly burn: ${fmt(totalCredits)} credits`
+    : 'No recognizable service names found. Try "Data Pipeline", "Profile Unification", etc.';
+  msgEl.style.color = matched > 0 ? '#059669' : '#EF4444';
+  calcStep1();
+}
+
+// ============================================================
+// STEP 2 — DIMENSIONS
+// ============================================================
+function selectDim(groupId, el, val) {
+  document.querySelectorAll('#' + groupId + ' .dim-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function getDim(groupId) {
+  const sel = document.querySelector('#' + groupId + ' .dim-opt.selected');
+  if (!sel) return null;
+  const m = sel.getAttribute('onclick').match(/'([^']+)'\)$/);
+  return m ? m[1] : null;
+}
+
+function analyzeDimensions() {}
+
+function prefillVolumes() {
+  // Map dimension selections to suggested volumes
+  const unifSize  = getDim('dim-unif-size')  || 'large';
+  const unifFreq  = getDim('dim-unif-freq')  || 'weekly';
+  const pipeVol   = getDim('dim-pipeline-vol') || 'medium';
+  const qryVol    = getDim('dim-query-vol')  || 'light';
+  const actVol    = getDim('dim-act-vol')    || 'small';
+  const afVol     = getDim('dim-af-vol')     || 'none';
+  const afType    = getDim('dim-af-type')    || 'employee';
+  const growth    = getDim('dim-growth-rate') || 'moderate';
+
+  const growthMult = { flat: 1, moderate: 1.5, high: 2.5, hyper: 4 }[growth] || 1.5;
+
+  // Unification: rows per run × monthly runs
+  const unifRowsMap  = { small: 0.5, medium: 5, large: 50, xl: 500 };
+  const unifFreqMap  = { daily: 30.4, weekly: 4.3, monthly: 1, 'multiple-daily': 144 };
+  const unifRowsPerRun = unifRowsMap[unifSize] || 50;
+  const unifRunsMo     = unifFreqMap[unifFreq] || 4.3;
+  const unifVol = unifRowsPerRun * unifRunsMo;
+
+  const pipeMap = { small: 5, medium: 50, large: 500, xl: 5000 };
+  const qryMap  = { none: 0, light: 500, medium: 5000, heavy: 50000 };
+  const actMap  = { none: 0, small: 5, medium: 50, large: 500 };
+  const afMap   = { none: 0, small: 50000, medium: 500000, large: 2000000 };
+
+  window._prefill = {
+    unif:      unifVol * growthMult,
+    pipeline:  pipeMap[pipeVol] * growthMult,
+    qry:       qryMap[qryVol] * growthMult,
+    seg:       (qryVol !== 'none' ? qryMap[qryVol] * 0.3 : 0) * growthMult,
+    act:       actMap[actVol] * growthMult,
+    // Agentforce only metered if customer-facing or automated
+    af:        (afType === 'employee' ? 0 : afMap[afVol]) * growthMult,
+  };
+}
+
+// ============================================================
+// FILE UPLOAD
+// ============================================================
+let _uploadedFiles = [];
+
+function onFileSelect(e) { handleFiles(e.target.files); }
+function onDragOver(e) { e.preventDefault(); document.getElementById('upload-zone').classList.add('dragover'); }
+function onDragLeave(e) { document.getElementById('upload-zone').classList.remove('dragover'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+}
+
+function handleFiles(fileList) {
+  Array.from(fileList).forEach(file => {
+    _uploadedFiles.push({ name: file.name, type: file.type, size: file.size });
+    const reader = new FileReader();
+    reader.onload = e => {
+      if (file.type.startsWith('text/') || file.name.endsWith('.md') || file.name.endsWith('.csv') || file.name.endsWith('.json')) {
+        const existing = document.getElementById('uc-description').value;
+        const sep = existing ? '\n\n---\n' : '';
+        document.getElementById('uc-description').value = existing + sep + '[File: ' + file.name + ']\n' + e.target.result.slice(0, 3000);
+        analyzeDimensions();
+      }
+    };
+    if (!file.type.startsWith('image/') && !file.name.endsWith('.pdf')) {
+      reader.readAsText(file);
+    }
+  });
+  renderFileList();
+}
+
+function renderFileList() {
+  const el = document.getElementById('file-list');
+  el.innerHTML = _uploadedFiles.map((f, i) =>
+    `<div class="file-item">
+      <span class="fi-name">${escHtml(f.name)}</span>
+      <span style="color:#9CA3AF;font-size:.68rem;">${(f.size/1024).toFixed(0)} KB</span>
+      <span class="fi-remove" onclick="removeFile(${i})">✕</span>
+    </div>`
+  ).join('');
+}
+
+function removeFile(i) { _uploadedFiles.splice(i, 1); renderFileList(); }
+
+// ============================================================
+// STEP 3 — SERVICE TABLE
+// ============================================================
+function buildServiceTable() {
+  const p = window._prefill || {};
+  const rateCard = document.getElementById('rate-card-select')?.value || 'flex';
+  const rows = [];
+
+  let lastGroup = '';
+  for (const svc of SERVICES) {
+    if (svc.group !== lastGroup) {
+      lastGroup = svc.group;
+      rows.push(`<tr><td colspan="5" style="padding:6px 12px 4px;font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#9CA3AF;background:#F8FAFC;border-bottom:1px solid #F1F5F9;">${svc.group}</td></tr>`);
+    }
+    const suggested = p[svc.key] ? p[svc.key].toFixed(svc.key === 'unif' ? 2 : 1) : '';
+    const rate = getRateLabel(svc.key, rateCard, 'prod');
+    rows.push(`<tr id="svc-row-${svc.key}">
+      <td><div class="svc-name">${svc.name}</div><div class="svc-unit">${svc.key === 'unif' ? 'rows/run × runs/mo combined' : svc.unit}</div></td>
+      <td><input type="number" id="vi-${svc.key}" min="0" step="0.1" value="${suggested}" oninput="calcStep3()" /></td>
+      <td style="font-size:.72rem;color:#9CA3AF;">${svc.unit}</td>
+      <td class="incr-credits zero" id="ic-${svc.key}" style="text-align:right;">0</td>
+      <td class="rate-note" id="rn-${svc.key}">${rate}</td>
+    </tr>`);
+  }
+  document.getElementById('svc-table-body').innerHTML = rows.join('');
+  calcStep3();
+  const contract = document.querySelector('input[name="contract"]:checked')?.value || 'legacy';
+  flagRtExcluded(contract);
+}
+
+function getRateLabel(key, rateCard, env) {
+  if (env === 'sandbox') return '@' + fmtRate(SANDBOX_RATES[key]);
+  if (rateCard === 'legacy') return '@' + fmtRate(LEGACY_RATES[key]);
+  return 'tiered @' + fmtRate(D360[key] ? D360[key][0] : 0);
+}
+
+function fmtRate(r) {
+  if (!r) return '0';
+  if (r >= 1000) return (r/1000).toFixed(0) + 'K';
+  return r % 1 === 0 ? r.toString() : r.toFixed(1);
+}
+
+function onEnvChange() {
+  const env = document.getElementById('env-select').value;
+  const hintEl = document.getElementById('env-hint');
+  const noteEl = document.getElementById('sandbox-rule-note');
+  if (env === 'both') {
+    hintEl.textContent = 'Prod credits + sandbox cap (20% of prod volume at sandbox rates) × 1.2 growth buffer.';
+    noteEl.style.display = 'block';
+  } else if (env === 'sandbox') {
+    hintEl.textContent = 'Sandbox flat rates, no volume tiers.';
+    noteEl.style.display = 'none';
+  } else {
+    hintEl.textContent = 'Production volumes only.';
+    noteEl.style.display = 'none';
+  }
+  calcStep3();
+}
+
+function calcServiceCredits(svcKey, vol, rateCard, env) {
+  if (!vol || vol <= 0) return 0;
+  if (env === 'both') {
+    const prodC    = calcCredits(svcKey, vol, rateCard, 'prod');
+    const sandVol  = vol * 0.20;
+    const sandC    = calcCredits(svcKey, sandVol, rateCard, 'sandbox');
+    return prodC + sandC * 1.20;
+  }
+  return calcCredits(svcKey, vol, rateCard, env);
+}
+
+function calcStep3() {
+  const rateCard = document.getElementById('rate-card-select')?.value || 'flex';
+  const env = document.getElementById('env-select')?.value || 'prod';
+  let total = 0;
+  for (const svc of SERVICES) {
+    const vol = parseFloat(document.getElementById('vi-' + svc.key)?.value) || 0;
+    const c = calcServiceCredits(svc.key, vol, rateCard, env);
+    total += c;
+    const el = document.getElementById('ic-' + svc.key);
+    if (el) {
+      el.textContent = fmt(c);
+      el.className = 'incr-credits' + (c === 0 ? ' zero' : '');
+    }
+    const rn = document.getElementById('rn-' + svc.key);
+    if (rn) {
+      if (env === 'both') {
+        rn.textContent = 'prod + 20% sandbox ×1.2';
+      } else {
+        rn.textContent = getRateLabel(svc.key, rateCard, env);
+      }
+    }
+  }
+  document.getElementById('total-incr-monthly').textContent = fmt(total);
+  document.getElementById('total-incr-annual').textContent  = fmt(total * 12);
+}
+
+// ============================================================
+// RESULTS — STEP 4
+// ============================================================
+function calcResults() {
+  const rateCard  = document.getElementById('rate-card-select')?.value || 'flex';
+  const env       = document.getElementById('env-select')?.value || 'prod';
+  const baseBurn  = getMonthlyBurn();
+  const rem       = parseFloat(document.getElementById('credits-remaining').value) || 0;
+  const asOf      = document.getElementById('as-of-date').value;
+  const eoc       = document.getElementById('contract-end').value;
+  const contract  = document.querySelector('input[name="contract"]:checked')?.value || 'legacy';
+
+  // Sum incremental
+  let incrMo = 0;
+  const breakdown = [];
+  for (const svc of SERVICES) {
+    const vol = parseFloat(document.getElementById('vi-' + svc.key)?.value) || 0;
+    const c = calcServiceCredits(svc.key, vol, rateCard, env);
+    incrMo += c;
+    if (c > 0) breakdown.push({ name: svc.name, credits: c });
+  }
+  breakdown.sort((a,b) => b.credits - a.credits);
+
+  const incrAnnual = incrMo * 12;
+  const totalMo = baseBurn + incrMo;
+  const pctInc = baseBurn > 0 ? (incrMo / baseBurn * 100) : 0;
+
+  // T-shirt sizing: relative to baseline
+  let tsKey = 's', tsName = 'Small', tsClass = 'size-s';
+  if      (pctInc >= 75) { tsKey = 'l'; tsName = 'Large';  tsClass = 'size-l'; }
+  else if (pctInc >= 25) { tsKey = 'm'; tsName = 'Medium'; tsClass = 'size-m'; }
+  if (pctInc < 5) { tsName = 'Small'; tsClass = 'size-s'; }
+  if (pctInc === 0 && incrMo === 0) { tsKey = 's'; tsName = 'No volumes entered'; tsClass = 'size-s'; }
+
+  _results = { incrMo, incrAnnual, baseBurn, totalMo, pctInc, tsKey, tsName, tsClass, rem, asOf, eoc, breakdown, contract };
+
+  // Customer header
+  const cname = escHtml(document.getElementById('customer-name').value || 'Customer');
+  const ucname = escHtml(document.getElementById('uc-name').value || 'New Use Case');
+  const contractLabels = {
+    'legacy': 'Legacy D360', 'std-flex': 'Standard Flex',
+    'velocity-aela': 'Velocity AELA', 'strategic-aela': 'Strategic AELA', 'sela': 'SELA'
+  };
+  const contractLabel = contractLabels[contract] || contract.toUpperCase();
+  const isVelocityAela = contract === 'velocity-aela';
+  document.getElementById('results-customer-header').innerHTML =
+    `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div><span style="font-size:1rem;font-weight:800;color:#1B2A4A;">${cname}</span> <span style="font-size:.8rem;color:#6B7280;">—</span> <span style="font-size:.9rem;font-weight:700;color:#059669;">${ucname}</span></div>
+      <span class="tag tag-blue">${contractLabel}</span>
+      ${isVelocityAela ? '<span class="tag tag-red">RT/Streaming excluded from contract</span>' : ''}
+    </div>`;
+
+  // T-shirt card
+  const tc = document.getElementById('tshirt-card');
+  tc.className = 'tshirt-card ' + tsClass;
+  document.getElementById('ts-size').textContent = tsKey.toUpperCase();
+  document.getElementById('ts-size-label').textContent = tsName;
+  document.getElementById('ts-credits').textContent = fmt(incrMo);
+  document.getElementById('ts-pct').textContent = baseBurn > 0
+    ? `${pctInc.toFixed(1)}% of current monthly baseline (${fmt(baseBurn)} credits/mo)`
+    : 'Enter baseline burn in Step 1 to see % impact';
+
+  // Metrics
+  document.getElementById('r-incr-mo').textContent  = fmt(incrMo) + ' credits';
+  document.getElementById('r-incr-12mo').textContent = fmt(incrAnnual) + ' credits';
+  document.getElementById('r-base-mo').textContent   = fmt(baseBurn) + ' credits';
+  document.getElementById('r-total-mo').textContent  = fmt(totalMo) + ' credits';
+  const pctEl = document.getElementById('r-pct-inc');
+  pctEl.textContent = pctInc.toFixed(1) + '%';
+  pctEl.className = 'metric-val ' + (pctInc >= 75 ? 'red' : pctInc >= 25 ? 'amber' : 'green');
+
+  // GFE row — AELA only
+  const gfeAnnual = parseFloat(document.getElementById('gfe-annual').value) || 0;
+  const gfeRow = document.getElementById('r-gfe-row');
+  const gfePctEl2 = document.getElementById('r-gfe-pct');
+  if (gfeAnnual > 0 && UNLIMITED_CONTRACTS.includes(contract)) {
+    gfeRow.style.display = '';
+    const annTotal = totalMo * 12;
+    const gfePct = (annTotal / gfeAnnual * 100).toFixed(1);
+    gfePctEl2.textContent = gfePct + '% of GFE (' + fmt(annTotal) + ' / ' + fmt(gfeAnnual) + ')';
+    gfePctEl2.className = 'metric-val ' + (gfePct > 100 ? 'red' : gfePct > 90 ? 'amber' : 'green');
+  } else {
+    gfeRow.style.display = 'none';
+  }
+
+  // Depletion dates
+  const isUnlimited = UNLIMITED_CONTRACTS.includes(contract);
+  const deplDiv = document.getElementById('depletion-metrics');
+  if (isUnlimited) {
+    deplDiv.style.display = 'none';
+    document.getElementById('r-runout-base').textContent = 'N/A (unlimited)';
+    document.getElementById('r-runout-inc').textContent  = 'N/A (unlimited)';
+  } else {
+    deplDiv.style.display = 'block';
+    let baseRunout = null, incrRunout = null;
+    if (rem > 0 && baseBurn > 0 && asOf) {
+      const asOfD = new Date(asOf + 'T00:00:00');
+      baseRunout  = new Date(asOfD.getTime() + (rem / baseBurn)  * 30.44 * 86400000);
+      incrRunout  = totalMo > 0 ? new Date(asOfD.getTime() + (rem / totalMo) * 30.44 * 86400000) : null;
+    }
+    const eocD = eoc ? new Date(eoc + 'T00:00:00') : null;
+    const dateStr = d => d ? d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
+    const runoutColor = (d) => {
+      if (!d || !eocD) return '';
+      return d < eocD ? 'red' : (Math.round((d-eocD)/86400000) < 90 ? 'amber' : 'green');
+    };
+    document.getElementById('r-runout-base').textContent = dateStr(baseRunout);
+    document.getElementById('r-runout-base').className = 'metric-val ' + runoutColor(baseRunout);
+    document.getElementById('r-runout-inc').textContent = incrRunout ? dateStr(incrRunout) : '—';
+    document.getElementById('r-runout-inc').className = 'metric-val ' + (incrRunout ? runoutColor(incrRunout) : '');
+    document.getElementById('r-eoc').textContent = eoc ? new Date(eoc+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
+
+    let deltaDays = '—';
+    if (baseRunout && incrRunout) {
+      const d = Math.round((baseRunout - incrRunout) / 86400000);
+      deltaDays = d > 0 ? d + ' days earlier' : d < 0 ? Math.abs(d) + ' days later' : 'Same';
+    }
+    document.getElementById('r-runway-delta').textContent = deltaDays;
+    document.getElementById('r-runway-delta').className = 'metric-val ' + (baseRunout && incrRunout && baseRunout > incrRunout ? 'red' : 'green');
+
+    _results.baseRunout  = baseRunout;
+    _results.incrRunout  = incrRunout;
+  }
+
+  // Service breakdown
+  const sbBody = document.getElementById('sb-body');
+  sbBody.innerHTML = breakdown.length > 0
+    ? breakdown.map(b =>
+        `<div class="sb-row">
+          <div><div class="sb-name">${escHtml(b.name)}</div></div>
+          <div class="sb-credits">${fmt(b.credits)}</div>
+        </div>`).join('')
+    : '<div class="sb-row"><div class="sb-name" style="color:#9CA3AF;">No volumes entered yet.</div></div>';
+  document.getElementById('sb-total-badge').textContent = fmt(incrMo) + ' credits/mo';
+
+  // Governance alert status
+  buildGovAlertStatus();
+
+  // Charts
+  buildCharts();
+}
+
+function buildGovAlertStatus() {
+  const { rem, incrMo, totalMo, eoc, contract } = _results;
+  const el = document.getElementById('gov-alert-status');
+  if (!rem || (!incrMo && !totalMo)) { el.innerHTML = ''; return; }
+
+  const entitlement = parseFloat(document.getElementById('total-entitlement').value) || 0;
+  if (!entitlement) { el.innerHTML = ''; return; }
+
+  const creditsConsumed = entitlement - rem;
+  const pctConsumed = (creditsConsumed / entitlement * 100).toFixed(1);
+
+  let cls = 'success-box', msg = '';
+  if (pctConsumed >= 100)      { cls = 'warn-box';    msg = `CRITICAL: 100% of entitlement consumed. Service interruption risk.`; }
+  else if (pctConsumed >= 90)  { cls = 'warn-box';    msg = `Alert: ${pctConsumed}% consumed — above 90% threshold. Executive escalation recommended.`; }
+  else if (pctConsumed >= 75)  { cls = 'info-box';    msg = `Planning alert: ${pctConsumed}% consumed — above 75% threshold. Review burn rate.`; }
+  else                         { cls = 'success-box'; msg = `${pctConsumed}% of entitlement consumed — below alert thresholds.`; }
+
+  el.innerHTML = `<div class="${cls}">${msg}</div>`;
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function buildCharts() {
+  buildDepletionChart();
+  buildImpactChart();
+}
+
+function buildDepletionChart() {
+  const { rem, baseBurn, totalMo, contract } = _results;
+  const asOf = document.getElementById('as-of-date').value;
+
+  const labels = [], baseData = [], incrData = [];
+  const numMonths = 36;
+
+  if (rem > 0 && asOf) {
+    const start = new Date(asOf + 'T00:00:00');
+    for (let i = 0; i <= numMonths; i++) {
+      const d = new Date(start.getTime() + i * 30.44 * 86400000);
+      labels.push(d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}));
+      baseData.push(Math.max(0, rem - baseBurn * i));
+      incrData.push(Math.max(0, rem - totalMo * i));
+    }
+  } else {
+    for (let i = 0; i <= numMonths; i++) {
+      labels.push('Mo ' + i);
+      baseData.push(Math.max(0, 1000 - baseBurn * i / 1e6));
+      incrData.push(Math.max(0, 1000 - totalMo * i / 1e6));
+    }
+  }
+
+  const datasets = [];
+  if (_depMode === 'baseline' || _depMode === 'both') {
+    datasets.push({ label: 'Baseline Only', data: baseData, borderColor: '#0057A8', backgroundColor: 'rgba(0,87,168,0.08)', borderWidth: 2, fill: true, tension: 0.1, pointRadius: 0 });
+  }
+  if ((_depMode === 'with-uc' || _depMode === 'both') && totalMo !== baseBurn) {
+    datasets.push({ label: 'Baseline + Use Case', data: incrData, borderColor: '#EF4444', backgroundColor: 'rgba(239,68,68,0.06)', borderWidth: 2, fill: true, tension: 0.1, pointRadius: 0 });
+  }
+
+  const ctx = document.getElementById('depletionChart').getContext('2d');
+  if (depletionChart) { depletionChart.destroy(); }
+  depletionChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 10 } } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + fmt(ctx.raw) + ' credits' } }
+      },
+      scales: {
+        x: { ticks: { font: { size: 8 }, maxTicksLimit: 12 } },
+        y: { ticks: { font: { size: 9 }, callback: n => n >= 1e9 ? (n/1e9).toFixed(1)+'B' : n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n } }
+      }
+    }
+  });
+}
+
+function buildImpactChart() {
+  const { baseBurn, incrMo } = _results;
+  const ctx = document.getElementById('impactChart').getContext('2d');
+  if (impactChart) { impactChart.destroy(); }
+  impactChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Current Baseline', 'Incremental Use Case', 'Total (Combined)'],
+      datasets: [{
+        data: [baseBurn, incrMo, baseBurn + incrMo],
+        backgroundColor: ['rgba(0,87,168,0.8)', 'rgba(5,150,105,0.8)', 'rgba(27,42,74,0.8)'],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => fmt(ctx.raw) + ' credits/mo' } }
+      },
+      scales: {
+        y: { ticks: { font: { size: 9 }, callback: n => n >= 1e9 ? (n/1e9).toFixed(1)+'B' : n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n } }
+      }
+    }
+  });
+}
+
+function toggleDepChart(mode) {
+  _depMode = mode;
+  ['baseline','with-uc','both'].forEach(m => {
+    document.getElementById('tog-' + m).classList.toggle('active', m === mode);
+  });
+  buildDepletionChart();
+}
+
+// ============================================================
+// GOVERNANCE TOGGLE
+// ============================================================
+function toggleGov() {
+  const body = document.getElementById('gov-body');
+  const hdr  = document.getElementById('gov-toggle');
+  body.classList.toggle('open');
+  hdr.classList.toggle('open');
+}
+// Open by default
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('gov-body').classList.add('open');
+  document.getElementById('gov-toggle').classList.add('open');
+  // Set today as default dates
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('report-date').value = today;
+  document.getElementById('as-of-date').value = today;
+});
+
+// ============================================================
+// UTILITY
+// ============================================================
+function fmt(n) {
+  if (!n) return '0';
+  if (n >= 1e9) return (n/1e9).toFixed(2).replace(/\.?0+$/,'') + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'') + 'K';
+  return n.toLocaleString(undefined, {maximumFractionDigits:1});
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function resetAll() {
+  if (!confirm('Reset all inputs and start over?')) return;
+  location.reload();
+}
+</script>
+</body>
+</html>
